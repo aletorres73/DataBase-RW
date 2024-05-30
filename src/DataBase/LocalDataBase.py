@@ -30,7 +30,8 @@ class LocalDataBase:
         if df is None:
             if index not in self.dataFrame.index:
                 return "Indice no válido"
-            diccionary =  self.dataFrame.iloc[index].to_dict()
+            row = self.dataFrame.iloc[index].fillna("").astype(str)
+            diccionary =  row.to_dict()
             return diccionary
         else:
             if index not in df.index:
