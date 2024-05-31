@@ -1,30 +1,77 @@
-from DataBase.LocalDataBase import LocalDataBase
-from DataBase.firebase import firebase
-from os import getenv
+from DataBase.LocalDataBase import LocalDataBase as ld
+from DataBase.firebase import firebase as fb
+from DataBase.GoogleSheets import GoogleSheet as gs
 import os
 from dotenv import load_dotenv
+import pandas as pd
+
+# localData = pd.DataFrame()
+# remoteData = pd.DataFrame()
 
 def main():
-    print (os.environ['DATA_BASE_PATH'])
-    localDb = LocalDataBase(os.environ['DATA_BASE_PATH'])
-    remoteDb = firebase(os.environ['PATH_AUTH_FIREBASE'])
+    global  localData
+    global remoteData
+    while 1:
+        print("\n"
+            "Elija una opción:\n"
+            "Obtener base de datos localmente: opción 1\n"
+            "Obtener datos desde Google Sheets: opción 2\n"
+            "Sincronizar en la nube de Firestore: opción 3\n"
+            "Salir : Opción 4\n"
+        )
+        option = input()
 
-    localDb.filterByNaN()
-    localDb.printData()
+        if( option == '1'):
+            print (os.environ['DATA_BASE_PATH'])
+            localData = getLocalDb()
+            print(localData)
+        if( option == '2'):
+            print("Descargando datos ...\n")
+            remoteData = getGoogleSheet()
+        if( option == '3'):
+            if (not(remoteData.empty)):
+                updateLocalDb()
+                updateFirebase()
+            else:
+                print("No hay datos cargados previamente. Obtenga la base de datos de forma local o remota.\n")
+        if( option == '4'):
+            os._exit(0)
 
+
+def getLocalDb():
+    data = ld(os.environ['DATA_BASE_PATH'])
+    if(data.isEmpty()):
+        return data
+    else:
+        return data.filterByNaN()
+def updateFirebase():
+    firestore = fb(os.environ['PATH_AUTH_FIREBASE'])
     print("Sincronizando datos de pedidos en firestore...\n")
-    for i in range(localDb.getSize()):
-        data = localDb.getDiccionaryFromRow(i)
-        print(data)
-        remoteDb.addDocumentInCollection('Orders',data['N° '],data)
+    for i in range(len(remoteData.index)):
+        data = ld.getDiccionaryFromRow(i, remoteData)
+        print(data,'\n')
+        firestore.addDocumentInCollection('Orders',data['N° '],data)
     print("Sincronización de pedidos finalizada.")
 
+def getGoogleSheet():
+    sheet = gs(os.environ['JSON_FILE'],os.environ['SHEET_DOCUMENT'],os.environ['SHEET_NAME'])
+    return sheet.getDf()
+    
+
+def updateLocalDb ():
+    print("Creando una copia local de los datos...\n")
+    localData = remoteData
+    localData.to_csv(os.environ['DATA_BASE_PATH'])
+
+
+# def clientInformation():
     # print("Cargando información de clientes consolidada...\n")
     # nameClient, dataClient = localDb.clientInfoConsolidate()
     # for i in range(len(nameClient)):
     #     for j in range(0,len(dataClient[nameClient[i]])):
     #         print('\n',nameClient[i],'\n',dict(dataClient[nameClient[i]].iloc[j]))      
     #         remoteDb.addDocumentInCollection(nameClient[i],dataClient[nameClient[i]]['N° '][j],dataClient[nameClient[i]].iloc[j])
+
 
 if __name__ == '__main__':   
     load_dotenv()                   

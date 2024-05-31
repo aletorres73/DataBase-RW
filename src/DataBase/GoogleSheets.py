@@ -7,6 +7,7 @@ class GoogleSheet:
         self.sh = self.gc.open(document)
         self.sheet = self.sh.worksheet(sheet_name)
 
+
     def read_data(self, range): #range = "A1:E1". Data devolvera un array de la fila 1 desde la columna A hasta la E
         data = self.sheet.get(range)
         return data
@@ -30,19 +31,20 @@ class GoogleSheet:
 
     def get_last_row_range(self):   
         last_row = len(self.sheet.get_all_values()) + 1
-        deta = self.sheet.get_values()
+        data = self.sheet.get_values()
         range_start = f"A{last_row}"
-        range_end = f"{chr(ord('A') + len(deta[0]) - 1)}{last_row}"
+        range_end = f"{chr(ord('A') + len(data[0]) - 1)}{last_row}"
         return f"{range_start}:{range_end}"
     
     def get_all_values(self):
         #self.sheet.get_all_values () # this return a list of list, so the get all records is easier to get values filtering
         return self.sheet.get_all_records() # this return a list of dictioraies so the key is the name column and the value is the value for that particular column
     
-sheet = GoogleSheet("C:\\Users\\git\\Python\\DataBase-RW\\src\\DataBase\\google-sheets.json", "gestion de clientes y seguimiento de pedidos", "pedidos y cobranzas")
-lastRange = sheet.get_last_row_range()
-# values = sheet.read_data("A2:W2")
-values = sheet.read_data("A:W")
-for value in values:
-    print(value)
-    print("\n\n")
+    def getDf(self):
+        values = self.read_data("A:W")
+        df = pd.DataFrame(values[1:],columns=values[0])
+        df['Fecha de carga'] = df['Fecha de carga'].replace('', pd.NA)
+        df = df.dropna(subset='Fecha de carga')
+        print(df)
+        return df
+    

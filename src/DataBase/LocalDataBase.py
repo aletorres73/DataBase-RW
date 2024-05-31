@@ -1,5 +1,4 @@
 import pandas as pd
-import csv
 
 class LocalDataBase:
     def __init__(self, path :str) -> None:
@@ -22,11 +21,15 @@ class LocalDataBase:
         print(filterData)
     
     def filterByNaN(self):
-        filterData = self.dataFrame.dropna(subset=['Fecha de carga'])
-        self.dataFrame = filterData
-        print(self.dataFrame)
+        if(self.dataFrame.empty):
+            return self.dataFrame
+        else:
+            filterData = self.dataFrame.dropna(subset=['Fecha de carga'])
+            self.dataFrame = filterData
+            print(self.dataFrame)
+            return self.dataFrame
 
-    def getDiccionaryFromRow(self, index, df=None):
+    def getDiccionaryFromRowLocal(self, index, df=None):
         if df is None:
             if index not in self.dataFrame.index:
                 return "Indice no válido"
@@ -38,6 +41,12 @@ class LocalDataBase:
                 return "Indice no válido"
             diccionary =  df.iloc[index].to_dict()
             return diccionary
+    
+    def getDiccionaryFromRow(index, df):
+        if index not in df.index:
+            return "Indice no válido"
+        diccionary =  df.iloc[index].to_dict()
+        return diccionary
     
     def getSize(self):
         return len(self.dataFrame)
@@ -57,12 +66,7 @@ class LocalDataBase:
        
         for i in range(len(finalResult)):
             keys = list(finalResult.keys()) 
-            # print('\n', keys[i],'\n',finalResult[keys[i]])
-
         return keys,finalResult
-
-# prueba = LocalDataBase(r'C:\Users\aleln\OneDrive\Escritorio\MDCShoes\gestion de clientes y seguimiento de pedidos - pedidos y cobranzas.csv')
-# prueba.filterByNaN()
-# key , data = prueba.clientInfoConsolidate()
-
-# print('\n',data['Fransico Romero'].iloc[0])
+    
+    def isEmpty(self):
+        return self.dataFrame.empty
