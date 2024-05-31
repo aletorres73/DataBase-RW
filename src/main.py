@@ -5,9 +5,6 @@ import os
 from dotenv import load_dotenv
 import pandas as pd
 
-# localData = pd.DataFrame()
-# remoteData = pd.DataFrame()
-
 def main():
     global  localData
     global remoteData
