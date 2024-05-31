@@ -17,7 +17,9 @@ def main():
             "Obtener base de datos localmente: opción 1\n"
             "Obtener datos desde Google Sheets: opción 2\n"
             "Sincronizar en la nube de Firestore: opción 3\n"
-            "Salir : Opción 4\n"
+            "Sincronizar la base de datos local con google sheets: opción 4\n"
+            "Consolidar información de los clientes en csv: opción 5\n"
+            "Salir : Opción 6\n"
         )
         option = input()
 
@@ -25,18 +27,20 @@ def main():
             print (os.environ['DATA_BASE_PATH'])
             localData = getLocalDb()
             print(localData)
-        if( option == '2'):
+        elif( option == '2'):
             print("Descargando datos ...\n")
             remoteData = getGoogleSheet()
-        if( option == '3'):
+        elif( option == '3'):
             if (not(remoteData.empty)):
                 updateLocalDb()
                 updateFirebase()
             else:
                 print("No hay datos cargados previamente. Obtenga la base de datos de forma local o remota.\n")
-        if( option == '4'):
+        elif( option == '6'):
+            print("Cerrando programa...\n")
             os._exit(0)
-
+        else:
+            print("Entrada no válida, elija otra opción\n")
 
 def getLocalDb():
     data = ld(os.environ['DATA_BASE_PATH'])
