@@ -39,3 +39,10 @@ class GoogleSheet:
         #self.sheet.get_all_values () # this return a list of list, so the get all records is easier to get values filtering
         return self.sheet.get_all_records() # this return a list of dictioraies so the key is the name column and the value is the value for that particular column
     
+sheet = GoogleSheet("C:\\Users\\git\\Python\\DataBase-RW\\src\\DataBase\\google-sheets.json", "gestion de clientes y seguimiento de pedidos", "pedidos y cobranzas")
+lastRange = sheet.get_last_row_range()
+# values = sheet.read_data("A2:W2")
+values = sheet.read_data("A:W")
+for value in values:
+    print(value)
+    print("\n\n")
