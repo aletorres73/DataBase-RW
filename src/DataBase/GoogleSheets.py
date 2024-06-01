@@ -45,6 +45,5 @@ class GoogleSheet:
         df = pd.DataFrame(values[1:],columns=values[0])
         df['Fecha de carga'] = df['Fecha de carga'].replace('', pd.NA)
         df = df.dropna(subset='Fecha de carga')
-        print(df)
         return df
     

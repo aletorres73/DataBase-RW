@@ -50,22 +50,40 @@ class LocalDataBase:
     def getSize(self):
         return len(self.dataFrame)
     
-    def clientInfoConsolidate(self):
+    def clientInfoConsolidateForFirebase(dataFrame):
         dictClient = {}
-        for _, row in self.dataFrame.iterrows():
-            clientName = row['Razón Social']
-            
+        for _, row in dataFrame.iterrows():
+            clientName = row['Razón Social'] 
             if clientName not in dictClient:
-                dictClient[clientName] = pd.DataFrame(columns=self.dataFrame.columns)
+                dictClient[clientName] = pd.DataFrame(columns=dataFrame.columns)
 
             fila_df = pd.DataFrame([row])
-            dictClient[clientName] = pd.concat([dictClient[clientName], fila_df], ignore_index=True)
-        
+            if not fila_df.empty and fila_df.notnull().any().any():
+                dictClient[clientName] = pd.concat([dictClient[clientName], fila_df], ignore_index=True)
+
         finalResult = {clientName: datos.reset_index(drop=True) for clientName, datos in dictClient.items()}
        
         for i in range(len(finalResult)):
             keys = list(finalResult.keys()) 
         return keys,finalResult
+    
+    def clientInfoConsolidateForCsv(dataFrame: pd.DataFrame):
+        #revisar el ingreso de datos del data frame, quiza halla que cambiar y obtener una [[]]
+        dictClient = {}
+        for _, row in dataFrame.iterrows():
+            clientName = row['Razón Social'] 
+            if clientName not in dictClient:
+                dictClient[clientName] = pd.DataFrame(columns=dataFrame.columns)
+
+            fila_df = pd.DataFrame([row])
+            if not fila_df.empty and fila_df.notnull().any().any():
+                dictClient[clientName] = pd.concat([dictClient[clientName], fila_df], ignore_index=True)
+
+        finalResult = {clientName: datos.reset_index(drop=True) for clientName, datos in dictClient.items()}
+       
+        for i in range(len(finalResult)):
+            keys = list(finalResult.keys()) 
+        return keys,dict(finalResult)
     
     def isEmpty(self):
         return self.dataFrame.empty
