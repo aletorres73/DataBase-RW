@@ -8,13 +8,13 @@ import pandas as pd
 def getLocalDb():
     print(DATA_BASE_PATH,"\n")
     data = ld(DATA_BASE_PATH)
-    if not data.isEmpty():
-        return data.filterByNaN().drop(columns= 'Unnamed: 0')
+    return data.filterByNaN()
+
 
 def updateFirebase():
-    firestore = fb(PATH_AUTH_FIREBASE)
     print("Sincronizando datos de pedidos en firestore...\n")
-    for i in range(len(remoteData.index)):
+    firestore = fb(PATH_AUTH_FIREBASE)
+    for i in range(len(localData.index)):
         data = ld.getDiccionaryFromRow(i, remoteData)
         print(data,'\n')
         firestore.addDocumentInCollection('Orders',data['N° '],data)
@@ -25,9 +25,11 @@ def getGoogleSheet():
     return sheet.getDf()
     
 def updateLocalDb ():
+    global remoteData
+    global localData
     print("Creando una copia local de los datos...\n")
     localData = remoteData
-    localData.to_csv(os.environ['DATA_BASE_PATH'])
+    remoteData.to_csv(os.environ['DATA_BASE_PATH'])
 
 def consolidateInfoClient(df):
     global nameClient
@@ -49,12 +51,27 @@ def showInfoClient():
 
     while(option != "q"):
         if option in optionList:
-            print("la opción elegida es: ", optionList[option],"\n", ordersClient[optionList[option]])
+            print("la opción elegida es: ", optionList[option],"\n"
+                  ,"Ordenes de pedidos:\n"
+                  , ordersClient[optionList[option]])
             print("Presione 'q' para volver al inicio o elija otro cliente para ver la información disponible.\n")
         else:
             print("Entrada no válida\n")
-        option = int(input("ingrese una opción : "))
+        option = input("ingrese una opción : ")
 
+def getRemoteData() -> bool:
+    global remoteData
+    print("No hay base de datos local, descargando información de google sheets...\n")
+
+    remoteData = getGoogleSheet()
+    if remoteData.empty:
+        print("No hay datos provenientes de google sheets...\n")
+        return False
+    else:
+        updateLocalDb()
+        print(localData)
+        print("Base de datos local sincronizada con google sheets.\n")
+        return True
 
 
 DATA_BASE_PATH = os.environ['DATA_BASE_PATH']
@@ -73,16 +90,13 @@ load_dotenv()
 
 print("\nInciando...\n")
 localData = getLocalDb()
-if (localData.empty):
-    "No hay base de datos local, descargando desde Google Sheets...\n"
-    remoteData = getGoogleSheet()
-    if (remoteData.empty):
-        print("No hay información disponible.\n")
-    else:
-        print(remoteData)
+
+if(localData.empty):
+    if(getRemoteData()):
+        consolidateInfoClient()            
 else:
     consolidateInfoClient(localData)
-    print("\nBase de datos local:\n",localData)
+    print("\nBase de datos local: Ordenes de pedidos\n \n",localData)
 
 while 1:
     print("\n"
@@ -90,37 +104,59 @@ while 1:
         "Obtener base de datos localmente: opción 1\n"
         "Obtener datos desde Google Sheets: opción 2\n"
         "Sincronizar en la nube de Firestore: opción 3\n"
-        "Sincronizar la base de datos local con google sheets: opción 4\n"
-        "Ver información por cliente: opción 5\n"
-        "Salir : Opción 6\n"
+        "Ver información por cliente: opción 4\n"
+        "Salir : Opción 5"
     )
     option = input()
-
+    print('\n')
     if option == '1':
-        print (os.environ['DATA_BASE_PATH'])
-        localData = getLocalDb()
-        consolidateInfoClient(localData)
-        print(localData)
+        if(localData.empty):
+            print (os.environ['DATA_BASE_PATH'])
+            localData = getLocalDb()
+            consolidateInfoClient(localData)
+            print(localData)
+            if(not remoteData.empty):
+                option =input("Guardar los datos del drive en forma local?: s/n\n")
+                if option == 's':
+                    updateLocalDb()
+                    print(localData)
+                elif option == 'n':
+                    continue
+        else:
+            print(localData)
+
     elif option == '2':
         print("Descargando datos ...\n")
         remoteData = getGoogleSheet()
-        print(remoteData)
-    elif option == '3':
-        if not remoteData.empty:
-            updateLocalDb()
-            updateFirebase()
-        else:
-            print("No hay datos cargados previamente. Obtenga la base de datos de forma local o remota.\n")
-    elif option == '4':
         if remoteData.empty:
-            print("No hay datos provenientes de google sheets, descargue primero una copia remota\n")
+            print("No hay datos provenientes de google sheets...\n")
         else:
             updateLocalDb()
-    elif option == '5':
+            print(remoteData)
+            print("Base de datos local sincronizada con google sheets.\n")
+        
+    elif option == '3':
+        if remoteData.empty:
+            print("Descargando datos ...\n")
+            try:
+                remoteData = getGoogleSheet()
+                updateLocalDb()
+                print("Base de datos local sincronizada con google sheets.\n")
+                updateFirebase()
+            except Exception as e:
+                print("No hay datos provenientes de Google Sheets...\n", e)
+        else:
+            updateLocalDb()
+            print("Base de datos local sincronizada con google sheets.\n")
+            updateFirebase()
+
+    elif option == '4':
         showInfoClient()    
-    elif( option == '6'):
+
+    elif( option == '5'):
         print("Cerrando programa...\n")
         os._exit(0)
+        
     else:
         print("Entrada no válida, elija otra opción\n")
 

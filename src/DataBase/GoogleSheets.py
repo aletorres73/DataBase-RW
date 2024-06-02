@@ -7,7 +7,6 @@ class GoogleSheet:
         self.sh = self.gc.open(document)
         self.sheet = self.sh.worksheet(sheet_name)
 
-
     def read_data(self, range): #range = "A1:E1". Data devolvera un array de la fila 1 desde la columna A hasta la E
         data = self.sheet.get(range)
         return data
