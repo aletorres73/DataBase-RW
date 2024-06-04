@@ -11,9 +11,8 @@ def getLocalDb():
     return data.filterByNaN()
 
 
-def updateFirebase():
+def updateFirebase(firestore):
     print("Sincronizando datos de pedidos en firestore...\n")
-    firestore = fb(PATH_AUTH_FIREBASE)
     for i in range(len(localData.index)):
         data = ld.getDiccionaryFromRow(i, remoteData)
         print(data,'\n')
@@ -90,6 +89,7 @@ load_dotenv()
 
 print("\nInciando...\n")
 localData = getLocalDb()
+firestore = fb(PATH_AUTH_FIREBASE)
 
 if(localData.empty):
     if(getRemoteData()):
@@ -142,13 +142,13 @@ while 1:
                 remoteData = getGoogleSheet()
                 updateLocalDb()
                 print("Base de datos local sincronizada con google sheets.\n")
-                updateFirebase()
+                updateFirebase(firestore)
             except Exception as e:
                 print("No hay datos provenientes de Google Sheets...\n", e)
         else:
             updateLocalDb()
             print("Base de datos local sincronizada con google sheets.\n")
-            updateFirebase()
+            updateFirebase(firestore)
 
     elif option == '4':
         showInfoClient()    
