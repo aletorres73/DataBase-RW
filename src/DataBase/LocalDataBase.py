@@ -69,7 +69,6 @@ class LocalDataBase:
         return keys,finalResult
     
     def clientInfoConsolidateForCsv(dataFrame: pd.DataFrame):
-        #revisar el ingreso de datos del data frame, quiza halla que cambiar y obtener una [[]]
         ordersByClient = {}
         for _, row in dataFrame.iterrows():
             clientName = row['Razón Social'] 

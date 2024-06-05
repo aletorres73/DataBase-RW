@@ -50,13 +50,12 @@ def showInfoClient():
 
     while(option != "q"):
         if option in optionList:
-            print("la opción elegida es: ", optionList[option],"\n"
-                  ,"Ordenes de pedidos:\n"
+            print("La opción elegida es: ", optionList[option],"\n  Ordenes de pedidos:\n"
                   , ordersClient[optionList[option]])
             print("Presione 'q' para volver al inicio o elija otro cliente para ver la información disponible.\n")
         else:
             print("Entrada no válida\n")
-        option = input("ingrese una opción : ")
+        option = input("Ingrese una opción : ")
 
 def getRemoteData() -> bool:
     global remoteData
@@ -73,19 +72,19 @@ def getRemoteData() -> bool:
         return True
 
 
-DATA_BASE_PATH = os.environ['DATA_BASE_PATH']
-PATH_AUTH_FIREBASE = os.environ['PATH_AUTH_FIREBASE']
-JSON_FILE = os.environ['JSON_FILE']
-SHEET_DOCUMENT = os.environ['SHEET_DOCUMENT']
-SHEET_NAME = os.environ['SHEET_NAME']
+load_dotenv()   
+
+DATA_BASE_PATH = os.environ.get('DATA_BASE_PATH')
+PATH_AUTH_FIREBASE = os.environ.get('PATH_AUTH_FIREBASE')
+JSON_FILE = os.environ.get('JSON_FILE')
+SHEET_DOCUMENT = os.environ.get('SHEET_DOCUMENT')
+SHEET_NAME = os.environ.get('SHEET_NAME')
 
 localData = pd.DataFrame()
 remoteData = pd.DataFrame()
 ordersClient = dict()
 balanceClient = dict()
-nameClient = list()
-
-load_dotenv()                   
+nameClient = list()                
 
 print("\nInciando...\n")
 localData = getLocalDb()
@@ -93,10 +92,7 @@ firestore = fb(PATH_AUTH_FIREBASE)
 
 if(localData.empty):
     if(getRemoteData()):
-        consolidateInfoClient()            
-else:
-    consolidateInfoClient(localData)
-    print("\nBase de datos local: Ordenes de pedidos\n \n",localData)
+        print("\nBase de datos local: Ordenes de pedidos\n \n",localData)
 
 while 1:
     print("\n"
@@ -151,6 +147,8 @@ while 1:
             updateFirebase(firestore)
 
     elif option == '4':
+        consolidateInfoClient(localData)
+        print('\n')
         showInfoClient()    
 
     elif( option == '5'):
