@@ -2,3 +2,4 @@
 /dist
 /DataBase/__pycache__
 /.env
+/build
