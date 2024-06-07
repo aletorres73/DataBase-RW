@@ -16,6 +16,8 @@ def updateFirebase(firestore):
     for i in range(len(localData.index)):
         data = ld.getDiccionaryFromRow(i, remoteData)
         print(data,'\n')
+        # payState = data['Estado de cobranza']
+        # if payState == 'Cobrado' or payState == 'Cerrado' or payState == 'Cancelado': 
         firestore.addDocumentInCollection('Orders',data['N° '],data)
     print("Sincronización de pedidos finalizada.")
 
