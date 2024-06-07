@@ -1,4 +1,4 @@
-*.json
+.json
 /dist
 /DataBase/__pycache__
 /.env
