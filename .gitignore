@@ -1,5 +1,5 @@
-*.json
-/dist
-/DataBase/__pycache__
-/.env
-/build
+src/DataBase/*.json
+src/dist
+src/DataBase/__pycache__
+.env
+src/build
