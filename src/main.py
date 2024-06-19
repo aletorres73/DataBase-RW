@@ -24,45 +24,59 @@ localData = fun.getLocalDb(DATA_BASE_PATH)
 firestore = fb(PATH_AUTH_FIREBASE)
 
 while True:
-    print("\n"
-        "Elija una opción:\n"
+
+    option = input("\nElija una opción.\n\n"
         "Obtener base de datos localmente: opción 1\n"
         "Obtener datos desde Google Sheets: opción 2\n"
         "Sincronizar en la nube de Firestore: opción 3\n"
         "Ver información por cliente: opción 4\n"
-        "Salir : Opción 5"
-    )
-    option = input()
-    print('\n')
+        "Salir : Opción 5\n")
+
     if option == '1':
         if(localData.empty):
             orders = fun.getDataGs(JSON_FILE,DOCUMENT,ORDERS)
-            fun.updateLocalDb(data)
+            fun.updateLocalDb(orders)
             print(localData)
         else:
             print(localData)
 
     elif option == '2':
         print("Descargando datos ...\n")
-        data = fun.getDataGs(JSON_FILE,DOCUMENT,ORDERS)
-        if data.empty:
+        if remoteData == []:
+            remoteData.append(fun.getDataGs(JSON_FILE,DOCUMENT,ORDERS))
+            remoteData.append(fun.getDataGs(JSON_FILE,DOCUMENT,BUY_ORDERS))
+        else:
+            remoteData[0]= fun.getDataGs(JSON_FILE,DOCUMENT,ORDERS)
+            remoteData[1]= fun.getDataGs(JSON_FILE,DOCUMENT,BUY_ORDERS)
+
+        if remoteData[0].empty:
             print("No hay datos provenientes de google sheets...\n")
         else:
-            if remoteData == []:
-                remoteData.append(data)
-            else:
-                remoteData[0] = data
-            fun.updateLocalDb(data)
+            fun.updateLocalDb(remoteData[0])
             print(localData)
             print("Base de datos local sincronizada con google sheets.\n")
         
     elif option == '3':
-        if remoteData != []:
-            if not remoteData[0].empty:
-                remoteData[0] = fun.importToFirebase(JSON_FILE,DOCUMENT,ORDERS,firestore)
-        else:
-            remoteData.append(fun.importToFirebase(JSON_FILE,DOCUMENT,ORDERS,firestore))
+        if remoteData == []:
+            print("Descargando datos ...\n")
+            remoteData.append(fun.getDataGs(JSON_FILE,DOCUMENT,ORDERS))
+            remoteData.append(fun.getDataGs(JSON_FILE,DOCUMENT,BUY_ORDERS))
 
+        option = input("\nIngrese 1 para sincronizar ordenes.\n" 
+                    "Ingrese 2 para sincronizar pedidos.\n"
+                    "Presione q para volver. \n")
+        
+        if option == '1':
+            if not remoteData[0].empty:
+                fun.importToFirebase(ORDERS,firestore,remoteData[0])
+
+        elif option == '2':
+            if not remoteData[1].empty:
+                fun.importToFirebase(BUY_ORDERS,firestore,remoteData[1])
+
+        elif option == 'q':
+            continue
+                
     elif option == '4':
         fun.consolidateInfoClient(localData)
         print('\n')
