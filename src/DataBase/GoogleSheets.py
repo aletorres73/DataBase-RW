@@ -2,10 +2,11 @@ import gspread
 import pandas as pd
 
 class GoogleSheet:
-    def __init__(self,file_name,document,sheet_name):
+    def __init__(self,file_name, document, **kwargs):
         self.gc = gspread.service_account(filename=file_name)
-        self.sh = self.gc.open(document)
-        self.sheet = self.sh.worksheet(sheet_name)
+        self.document = self.gc.open(document)
+        for _,value in kwargs.items():
+            self.sheet = self.document.worksheet(value)
 
     def read_data(self, range): #range = "A1:E1". Data devolvera un array de la fila 1 desde la columna A hasta la E
         data = self.sheet.get(range)
@@ -39,10 +40,18 @@ class GoogleSheet:
         #self.sheet.get_all_values () # this return a list of list, so the get all records is easier to get values filtering
         return self.sheet.get_all_records() # this return a list of dictioraies so the key is the name column and the value is the value for that particular column
     
-    def getDf(self):
-        values = self.read_data("A:W")
-        df = pd.DataFrame(values[1:],columns=values[0])
-        df['Fecha de carga'] = df['Fecha de carga'].replace('', pd.NA)
-        df = df.dropna(subset='Fecha de carga')
-        return df
-    
+    def getDf(self,sheet_name): 
+        if(sheet_name == 'Ordenes'):
+            values = self.read_data("A:W")
+            df = pd.DataFrame(values[1:],columns=values[0])
+            df['Fecha de carga'] = df['Fecha de carga'].replace('', pd.NA)
+            df = df.dropna(subset='Fecha de carga')
+            return df
+        
+        elif(sheet_name == 'Pedidos'):
+            values = self.read_data("A:K")
+            df = pd.DataFrame(values[1:],columns=values[0])
+            return df
+        else:
+            print("GS :No hay información en la hoja de trabajo\n")
+            return pd.DataFrame()
