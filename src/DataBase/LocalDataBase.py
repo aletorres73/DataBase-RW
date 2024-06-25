@@ -25,8 +25,8 @@ class LocalDataBase:
         if(self.dataFrame.empty):
             return self.dataFrame
         else:
-            filterData = self.dataFrame.dropna(subset=['Fecha de carga']).replace(pd.NA,"")
-            self.dataFrame = filterData.drop(columns= 'Unnamed: 0')
+            # filterData = self.dataFrame.dropna(subset=['Fecha de carga']).replace(pd.NA,"")
+            self.dataFrame = self.dataFrame.drop(columns= 'Unnamed: 0')
             return self.dataFrame
 
     def getDiccionaryFromRowLocal(self, index, df=None):

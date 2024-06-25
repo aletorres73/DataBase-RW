@@ -26,14 +26,14 @@ while True:
 
     if option == '1':
         if(fun.checkDbIsEmpty(ORDERS)):
-            fun.getDataGs(ORDERS)
+            fun.getDataGs()
             fun.saveLocalDb()
             fun.printDb(ORDERS)
         else:
             fun.printDb(ORDERS)
 
     elif option == '2':
-        fun.getDataGs('allSheets')
+        fun.getDataGs()
         if fun.checkDbIsEmpty():
             print("No hay datos provenientes de google sheets...\n")
         else:
@@ -44,16 +44,11 @@ while True:
         option = input("\nIngrese 1 para sincronizar ordenes.\n" 
                     "Ingrese 2 para sincronizar pedidos.\n"
                     "Presione q para volver. \n")
-        ###Seguir desde acá
         if option == '1':
-            fun.getDataGs(ORDERS)
-            if not dbLocal[1].empty:
-                fun.importToFirebase(ORDERS,dbLocal[0])
+            fun.updateFirebase(ORDERS)
 
         elif option == '2':
-            fun.getDataGs(BUY_ORDERS)
-            if not dbLocal[2].empty:
-                fun.importToFirebase(BUY_ORDERS,dbLocal[1])
+            fun.updateFirebase(BUY_ORDERS)
 
         elif option == 'q':
             continue

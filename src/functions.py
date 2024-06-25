@@ -29,28 +29,21 @@ def init():
             dbLocal[name] = ld(R_ORDERS).filterByNaN()
         elif name == BUY_ORDERS:
             dbLocal[name] = ld(R_BUY_ORDERS).filterByNaN()
-
-def getDataGs(sheetName):
+            
+def getDataGs():
+    global dbLocal
     try:
         print('Descargando...\n')
-        sheets = gs(JSON_FILE, DOCUMENT, sheet = sheetName)
-        if sheetName == 'allSheets':
-            dbAux= dict()
-            aux = sheets.getAllSheets()
-            dbAux[CLIENTS] = aux[0]
-            dbAux[ORDERS] = aux[1]
-            dbAux[BUY_ORDERS] = aux[2]
-            dbLocal = dbAux
-        else:
-            if sheetName == CLIENTS:
-                dbLocal[CLIENTS] = sheets.getDf(sheetName)
-            elif sheetName == ORDERS:
-                dbLocal[ORDERS] = sheets.getDf(sheetName)
-            elif sheetName == BUY_ORDERS:
-                dbLocal[BUY_ORDERS] = sheets.getDf(sheetName)
+        sheets = gs(JSON_FILE, DOCUMENT, sheet = 'allSheets')
+        dbAux= dict()
+        aux = sheets.getAllSheets()
+        dbAux[CLIENTS] = aux[0]
+        dbAux[ORDERS] = aux[1]
+        dbAux[BUY_ORDERS] = aux[2]
+        dbLocal = dbAux
+
     except Exception as e:
         print (f"Error: {e}")
-        dbLocal = dict()
 
 def checkDbIsEmpty(sheetName= None):
     if sheetName is None:
@@ -71,34 +64,20 @@ def saveLocalDb ():
     dbLocal[ORDERS].to_csv(R_ORDERS)
     dbLocal[BUY_ORDERS].to_csv(R_BUY_ORDERS)
 
-def importToFirebase(NAME, data):
-    try:
-        if data.empty:
-            print("No hay datos provenientes de google sheets...\n")
-        else:   
-            saveLocalDb(data)
-            print("Base de datos local sincronizada con google sheets.\n")
-            updateFirebase(firestore, data, sheetName= NAME)
-            return data
-    except Exception as e:
-        print("No hay datos provenientes de Google Sheets...\n", e)
-
-def updateFirebase(firestore , data, sheetName):
+def updateFirebase(sheetName):
     if sheetName == 'Ordenes':
         print("Sincronizando datos de ordenes en firestore...\n")
-        for i in range(len(data.index)):
-            _data = ld.getDiccionaryFromRow(i, data)
+        for i in range(len(dbLocal[sheetName].index)):
+            _data = ld.getDiccionaryFromRow(i, dbLocal[sheetName])
             print(_data,'\n')
-            # payState = data['Estado de cobranza']
-            # if payState == 'Cobrado' or payState == 'Cerrado' or payState == 'Cancelado': 
             firestore.addDocumentInCollection('Orders', _data['N° '], _data)
         print("Sincronización de pedidos finalizada.")
 
     elif sheetName == 'Pedidos':
         print("Sincronizando datos de pedidos en firestore...\n")
         list_aux = list()
-        for i in range(len(data.index)):
-            _data = ld.getDiccionaryFromRow(i, data)
+        for i in range(len(dbLocal[sheetName].index)):
+            _data = ld.getDiccionaryFromRow(i, dbLocal[sheetName])
             list_aux.append(_data)
         list_buyOrders = agrupar_por_pedido(list_aux)
 
