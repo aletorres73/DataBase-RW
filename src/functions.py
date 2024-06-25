@@ -105,14 +105,15 @@ def agrupar_por_pedido(data):
 
     for row in data:
         pedido_id = row["Pedido Id"]
+        cliente_nombre = getFromDb(CLIENTS ,"Cliente Id", "Razon Social", row["Cliente Id"])
 
         # Crear un nuevo diccionario para este pedido si aún no existe
         if pedido_id not in pedidos_dict:
             pedidos_dict[pedido_id] = {
                 "Pedido Id": row["Pedido Id"],
-                "Orden Id": row["Orden Id"],
+                "Orden": row["Orden Id"],
                 "Fecha de carga": row["Fecha de carga"],
-                "Cliente Id": row["Cliente Id"],
+                "Razon Social": cliente_nombre,
                 "Marca": row["Marca"],
                 "Plazo de entrega": row["Plazo de entrega"],
                 "Comentarios": row["Comentarios"],
@@ -131,6 +132,11 @@ def agrupar_por_pedido(data):
     # Convertir el diccionario en una lista de diccionarios
     lista_pedidos = list(pedidos_dict.values())
     return lista_pedidos
+
+def getFromDb(dB, from_field, to_field, value):
+    df = dbLocal[dB]
+    return df[df[from_field] == value][to_field]._values[0]
+        
 
 def consolidateInfoClient(df):
     global nameClient
