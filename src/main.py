@@ -1,86 +1,68 @@
-import functions as fun
-from DataBase.firebase import firebase as fb
-import os
+from functions import dbLocal
 from dotenv import load_dotenv
-import pandas as pd
+import functions as fun
+import os
 
 load_dotenv()   
 
-DATA_BASE_PATH = os.environ.get('DATA_BASE_PATH')
-PATH_AUTH_FIREBASE = os.environ.get('PATH_AUTH_FIREBASE')
-JSON_FILE = os.environ.get('JSON_FILE')
-DOCUMENT = os.environ.get('DOCUMENT_NAME')
 ORDERS = os.environ.get('SHEET_ORDERS')
 BUY_ORDERS = os.environ.get('SHEET_BUY_ORDERS')
+SHEET_CLIENTS = os.environ.get('SHEET_CLIENTS')
 
-localData = pd.DataFrame()
-remoteData = list()
 ordersClient = dict()
 balanceClient = dict()
 nameClient = list()                
 
-print("\nInciando...\n")
-localData = fun.getLocalDb(DATA_BASE_PATH)
-firestore = fb(PATH_AUTH_FIREBASE)
+print("\nIniciando...\n")
+fun.init()
 
 while True:
-
     option = input("\nElija una opción.\n\n"
-        "Obtener base de datos localmente: opción 1\n"
-        "Obtener datos desde Google Sheets: opción 2\n"
+        "Obtener ordenes de clientes: opción 1\n"
+        "Obtener repositorio de Google Sheets: opción 2\n"
         "Sincronizar en la nube de Firestore: opción 3\n"
         "Ver información por cliente: opción 4\n"
         "Salir : Opción 5\n")
 
     if option == '1':
-        if(localData.empty):
-            orders = fun.getDataGs(JSON_FILE,DOCUMENT,ORDERS)
-            fun.updateLocalDb(orders)
-            print(localData)
+        if(fun.checkDbIsEmpty(ORDERS)):
+            fun.getDataGs(ORDERS)
+            fun.saveLocalDb()
+            fun.printDb(ORDERS)
         else:
-            print(localData)
+            fun.printDb(ORDERS)
 
     elif option == '2':
-        print("Descargando datos ...\n")
-        if remoteData == []:
-            remoteData.append(fun.getDataGs(JSON_FILE,DOCUMENT,ORDERS))
-            remoteData.append(fun.getDataGs(JSON_FILE,DOCUMENT,BUY_ORDERS))
-        else:
-            remoteData[0]= fun.getDataGs(JSON_FILE,DOCUMENT,ORDERS)
-            remoteData[1]= fun.getDataGs(JSON_FILE,DOCUMENT,BUY_ORDERS)
-
-        if remoteData[0].empty:
+        fun.getDataGs('allSheets')
+        if fun.checkDbIsEmpty():
             print("No hay datos provenientes de google sheets...\n")
         else:
-            fun.updateLocalDb(remoteData[0])
-            print(localData)
-            print("Base de datos local sincronizada con google sheets.\n")
+            fun.saveLocalDb()
+            print("Base de datos sincronizada con google sheets.\n")
         
     elif option == '3':
-        if remoteData == []:
-            print("Descargando datos ...\n")
-            remoteData.append(fun.getDataGs(JSON_FILE,DOCUMENT,ORDERS))
-            remoteData.append(fun.getDataGs(JSON_FILE,DOCUMENT,BUY_ORDERS))
-
         option = input("\nIngrese 1 para sincronizar ordenes.\n" 
                     "Ingrese 2 para sincronizar pedidos.\n"
                     "Presione q para volver. \n")
-        
+        ###Seguir desde acá
         if option == '1':
-            if not remoteData[0].empty:
-                fun.importToFirebase(ORDERS,firestore,remoteData[0])
+            fun.getDataGs(ORDERS)
+            if not dbLocal[1].empty:
+                fun.importToFirebase(ORDERS,dbLocal[0])
 
         elif option == '2':
-            if not remoteData[1].empty:
-                fun.importToFirebase(BUY_ORDERS,firestore,remoteData[1])
+            fun.getDataGs(BUY_ORDERS)
+            if not dbLocal[2].empty:
+                fun.importToFirebase(BUY_ORDERS,dbLocal[1])
 
         elif option == 'q':
             continue
                 
     elif option == '4':
-        fun.consolidateInfoClient(localData)
-        print('\n')
-        fun.showInfoClient()    
+        # fun.consolidateInfoClient(dbLocal)
+        # print('\n')
+        # fun.showInfoClient()
+        print("Funionalidad en desarrollo...\n")    
 
     elif( option == '5'):
         print("Cerrando programa...\n")
@@ -88,10 +70,3 @@ while True:
         
     else:
         print("Entrada no válida, elija otra opción\n")
-
-        # for j in range(0,len(data)):
-        #     print('\n',nameClient[i],'\n',dict(data.iloc[j]))
-            # for key in dataClient[nameClient[i]]:
-            #     client = pd.concat(data)
-            # print(client, '\n')      
-    #         remoteDb.addDocumentInCollection(nameClient[i],dataClient[nameClient[i]]['N° '][j],dataClient[nameClient[i]].iloc[j])

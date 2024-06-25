@@ -5,8 +5,12 @@ class GoogleSheet:
     def __init__(self,file_name, document, **kwargs):
         self.gc = gspread.service_account(filename=file_name)
         self.document = self.gc.open(document)
-        for _,value in kwargs.items():
-            self.sheet = self.document.worksheet(value)
+        
+        if kwargs['sheet'] == 'allSheets':
+            self.sheets = self.document.worksheets()
+        else:
+            for _,value in kwargs.items():
+                self.sheet = self.document.worksheet(value)
 
     def read_data(self, range): #range = "A1:E1". Data devolvera un array de la fila 1 desde la columna A hasta la E
         data = self.sheet.get(range)
@@ -55,3 +59,27 @@ class GoogleSheet:
         else:
             print("GS :No hay información en la hoja de trabajo\n")
             return pd.DataFrame()
+    
+    def getAllSheets(self):
+        listSheets = list()
+        for i in range(len(self.sheets)):
+            title = self.sheets[i].title
+            sheet = self.sheets[i]
+
+            if(title == 'Ordenes'):
+                values = sheet.get("A:W")
+                df = pd.DataFrame(values[1:],columns=values[0])
+                df['Fecha de carga'] = df['Fecha de carga'].replace('', pd.NA)
+                df = df.dropna(subset='Fecha de carga')
+                listSheets.append(df)
+
+            if(title == 'Pedidos'):
+                values = sheet.get("A:K")
+                df = pd.DataFrame(values[1:],columns=values[0])
+                listSheets.append(df)
+
+            if(title == 'Clientes'):
+                values = sheet.get("A:L")
+                df = pd.DataFrame(values[1:],columns=values[0])
+                listSheets.append(df)
+        return listSheets            

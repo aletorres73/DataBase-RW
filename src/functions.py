@@ -1,19 +1,82 @@
 from DataBase.LocalDataBase import LocalDataBase as ld
 from DataBase.GoogleSheets import GoogleSheet as gs
+from DataBase.firebase import firebase as fb
 import os
-from dotenv import load_dotenv
 
-def getLocalDb(dataBasePath):
-    print(dataBasePath)
-    data = ld(dataBasePath)
-    return data.filterByNaN()
+R_ORDERS = os.environ.get('R_ORDERS')
+R_CLIENTS = os.environ.get('R_CLIENTS')
+R_BUY_ORDERS = os.environ.get('R_BUY_ORDERS')
 
-def importToFirebase(NAME, firestore,data):
+ORDERS = os.environ.get('SHEET_ORDERS')
+BUY_ORDERS = os.environ.get('SHEET_BUY_ORDERS')
+CLIENTS = os.environ.get('SHEET_CLIENTS')
+
+JSON_FILE = os.environ.get('JSON_FILE')
+DOCUMENT = os.environ.get('DOCUMENT_NAME')
+
+PATH_AUTH_FIREBASE = os.environ.get('PATH_AUTH_FIREBASE')
+
+firestore = fb(PATH_AUTH_FIREBASE)
+dataBaseList = [R_CLIENTS,R_ORDERS,R_BUY_ORDERS]
+nameSheets = [CLIENTS, ORDERS, BUY_ORDERS]
+dbLocal = dict()
+
+def init():
+    for name in nameSheets:
+        if name == CLIENTS:
+            dbLocal[name] = ld(R_CLIENTS).filterByNaN()
+        elif name == ORDERS:
+            dbLocal[name] = ld(R_ORDERS).filterByNaN()
+        elif name == BUY_ORDERS:
+            dbLocal[name] = ld(R_BUY_ORDERS).filterByNaN()
+
+def getDataGs(sheetName):
+    try:
+        print('Descargando...\n')
+        sheets = gs(JSON_FILE, DOCUMENT, sheet = sheetName)
+        if sheetName == 'allSheets':
+            dbAux= dict()
+            aux = sheets.getAllSheets()
+            dbAux[CLIENTS] = aux[0]
+            dbAux[ORDERS] = aux[1]
+            dbAux[BUY_ORDERS] = aux[2]
+            dbLocal = dbAux
+        else:
+            if sheetName == CLIENTS:
+                dbLocal[CLIENTS] = sheets.getDf(sheetName)
+            elif sheetName == ORDERS:
+                dbLocal[ORDERS] = sheets.getDf(sheetName)
+            elif sheetName == BUY_ORDERS:
+                dbLocal[BUY_ORDERS] = sheets.getDf(sheetName)
+    except Exception as e:
+        print (f"Error: {e}")
+        dbLocal = dict()
+
+def checkDbIsEmpty(sheetName= None):
+    if sheetName is None:
+        return all(value.empty for value in dbLocal.values())
+    else:
+        if sheetName in dbLocal:
+            return dbLocal[sheetName].empty
+        else:
+            raise ValueError(f"Sheet '{sheetName}' not found in dbLocal")
+
+                
+def printDb(sheetName):
+    print(dbLocal[sheetName],'\n')
+
+def saveLocalDb ():
+    print("Creando una copia local de los datos...\n")
+    dbLocal[CLIENTS].to_csv(R_CLIENTS)
+    dbLocal[ORDERS].to_csv(R_ORDERS)
+    dbLocal[BUY_ORDERS].to_csv(R_BUY_ORDERS)
+
+def importToFirebase(NAME, data):
     try:
         if data.empty:
             print("No hay datos provenientes de google sheets...\n")
         else:   
-            updateLocalDb(data)
+            saveLocalDb(data)
             print("Base de datos local sincronizada con google sheets.\n")
             updateFirebase(firestore, data, sheetName= NAME)
             return data
@@ -23,7 +86,7 @@ def importToFirebase(NAME, firestore,data):
 def updateFirebase(firestore , data, sheetName):
     if sheetName == 'Ordenes':
         print("Sincronizando datos de ordenes en firestore...\n")
-        for i in range(len(localData.index)):
+        for i in range(len(data.index)):
             _data = ld.getDiccionaryFromRow(i, data)
             print(_data,'\n')
             # payState = data['Estado de cobranza']
@@ -34,7 +97,7 @@ def updateFirebase(firestore , data, sheetName):
     elif sheetName == 'Pedidos':
         print("Sincronizando datos de pedidos en firestore...\n")
         list_aux = list()
-        for i in range(len(localData.index)):
+        for i in range(len(data.index)):
             _data = ld.getDiccionaryFromRow(i, data)
             list_aux.append(_data)
         list_buyOrders = agrupar_por_pedido(list_aux)
@@ -77,17 +140,6 @@ def agrupar_por_pedido(data):
     # Convertir el diccionario en una lista de diccionarios
     lista_pedidos = list(pedidos_dict.values())
     return lista_pedidos
-
-def getDataGs(json,document,sheetName):
-    sheet = gs(json, document, sheet = sheetName)
-    return sheet.getDf(sheetName)
-    
-def updateLocalDb (data):
-    # global remoteData
-    global localData
-    print("Creando una copia local de los datos...\n")
-    localData = data
-    data.to_csv(os.environ['DATA_BASE_PATH'])
 
 def consolidateInfoClient(df):
     global nameClient

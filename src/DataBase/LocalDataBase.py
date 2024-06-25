@@ -6,7 +6,7 @@ class LocalDataBase:
             self.dataFrame = pd.read_csv(path, encoding='utf-8')
         except Exception as e:
             print ("In read data base file: ",e,'\n')
-            self.dataFrame= pd.DataFrame
+            self.dataFrame= pd.DataFrame()
 
     def printData (self):
         print(self.dataFrame)
