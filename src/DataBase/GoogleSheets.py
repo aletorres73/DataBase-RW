@@ -73,13 +73,24 @@ class GoogleSheet:
                 df = df.dropna(subset='Fecha de carga')
                 listSheets.append(df)
 
-            if(title == 'Pedidos'):
+            elif(title == 'Pedidos'):
                 values = sheet.get("A:K")
                 df = pd.DataFrame(values[1:],columns=values[0])
                 listSheets.append(df)
 
-            if(title == 'Clientes'):
+            elif(title == 'Clientes'):
                 values = sheet.get("A:L")
                 df = pd.DataFrame(values[1:],columns=values[0])
                 listSheets.append(df)
+            
+            elif(title == 'Facturacion'):
+                values = sheet.get("A:K")
+                df = pd.DataFrame(values[1:],columns=values[0])
+                listSheets.append(df)
+
+            elif(title == 'Registro de pagos'):
+                values = sheet.get("A:L")
+                df = pd.DataFrame(values[1:],columns=values[0])
+                listSheets.append(df)
+
         return listSheets            

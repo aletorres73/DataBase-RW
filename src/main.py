@@ -1,4 +1,3 @@
-from functions import dbLocal
 from dotenv import load_dotenv
 import functions as fun
 import os

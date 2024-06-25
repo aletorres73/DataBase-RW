@@ -6,10 +6,14 @@ import os
 R_ORDERS = os.environ.get('R_ORDERS')
 R_CLIENTS = os.environ.get('R_CLIENTS')
 R_BUY_ORDERS = os.environ.get('R_BUY_ORDERS')
+R_BILLING = os.environ.get('R_BILLING')
+R_PAYMENTS = os.environ.get('R_PAYMENTS')
 
 ORDERS = os.environ.get('SHEET_ORDERS')
 BUY_ORDERS = os.environ.get('SHEET_BUY_ORDERS')
 CLIENTS = os.environ.get('SHEET_CLIENTS')
+BILLING = os.environ.get('SHEET_BILLING')
+PAYMENTS = os.environ.get('SHEET_PAYMENTS')
 
 JSON_FILE = os.environ.get('JSON_FILE')
 DOCUMENT = os.environ.get('DOCUMENT_NAME')
@@ -18,28 +22,34 @@ PATH_AUTH_FIREBASE = os.environ.get('PATH_AUTH_FIREBASE')
 
 firestore = fb(PATH_AUTH_FIREBASE)
 dataBaseList = [R_CLIENTS,R_ORDERS,R_BUY_ORDERS]
-nameSheets = [CLIENTS, ORDERS, BUY_ORDERS]
+nameSheets = [CLIENTS, ORDERS, BUY_ORDERS, BILLING, PAYMENTS]
 dbLocal = dict()
 
 def init():
-    for name in nameSheets:
+     for name in nameSheets:
         if name == CLIENTS:
             dbLocal[name] = ld(R_CLIENTS).filterByNaN()
         elif name == ORDERS:
             dbLocal[name] = ld(R_ORDERS).filterByNaN()
         elif name == BUY_ORDERS:
             dbLocal[name] = ld(R_BUY_ORDERS).filterByNaN()
+        elif name == BILLING:
+            dbLocal[name] = ld(R_BILLING).filterByNaN()
+        elif name == PAYMENTS:
+            dbLocal[name] = ld(R_PAYMENTS).filterByNaN()
             
 def getDataGs():
     global dbLocal
     try:
+        dbAux= dict()
         print('Descargando...\n')
         sheets = gs(JSON_FILE, DOCUMENT, sheet = 'allSheets')
-        dbAux= dict()
         aux = sheets.getAllSheets()
         dbAux[CLIENTS] = aux[0]
         dbAux[ORDERS] = aux[1]
         dbAux[BUY_ORDERS] = aux[2]
+        dbAux[BILLING] = aux[3]
+        dbAux[PAYMENTS] = aux[4]
         dbLocal = dbAux
 
     except Exception as e:
@@ -63,6 +73,8 @@ def saveLocalDb ():
     dbLocal[CLIENTS].to_csv(R_CLIENTS)
     dbLocal[ORDERS].to_csv(R_ORDERS)
     dbLocal[BUY_ORDERS].to_csv(R_BUY_ORDERS)
+    dbLocal[BILLING].to_csv(R_BILLING)
+    dbLocal[PAYMENTS].to_csv(R_PAYMENTS)
 
 def updateFirebase(sheetName):
     if sheetName == 'Ordenes':
