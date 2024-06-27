@@ -4,4 +4,4 @@ src/DataBase/*.json
 src/DataBase/__pycache__
 /.env
 /*.json
-/__pycache__
+src/__pycache__
