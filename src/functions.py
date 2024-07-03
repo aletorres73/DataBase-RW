@@ -2,6 +2,9 @@ from DataBase.LocalDataBase import LocalDataBase as ld
 from DataBase.GoogleSheets import GoogleSheet as gs
 from DataBase.firebase import firebase as fb
 import os
+from dotenv import load_dotenv
+
+load_dotenv()   
 
 R_ORDERS = os.environ.get('R_ORDERS')
 R_CLIENTS = os.environ.get('R_CLIENTS')
