@@ -137,9 +137,11 @@ def agrupar_por_pedido(data):
     return lista_pedidos
 
 def getFromDb(dB, from_field, to_field, value):
-    df = dbLocal[dB]
-    return df[df[from_field] == value][to_field]._values[0]
-        
+    try:
+        df = dbLocal[dB]
+        return df[df[from_field] == value][to_field]._values[0]
+    except Exception as e:
+        print("Error:" ,e)    
 
 def consolidateInfoClient(df):
     global nameClient
