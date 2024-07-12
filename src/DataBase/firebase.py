@@ -13,9 +13,11 @@ class firebase():
         except Exception as e:
             print("In firebase init: ",e)
     
-    def addDocumentInCollection(self, collection:str, document :str, data):
+    def addDocumentInCollection(self, collection: str, document:str , data):
         try:
-            self.db.collection(collection).document(document).set(dict(data))
+            documentId = document.split('.')[0]
+            if documentId != "nan":
+                self.db.collection(collection).document(documentId).set(dict(data))
         except Exception as e:
             print("In firebaase addDocumentInCollection: ",e)
 

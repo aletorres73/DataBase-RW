@@ -74,7 +74,7 @@ class GoogleSheet:
                 listSheets.append(df)
 
             elif(title == 'Pedidos'):
-                values = sheet.get("A:K")
+                values = sheet.get("A:M")
                 df = pd.DataFrame(values[1:],columns=values[0])
                 listSheets.append(df)
 

@@ -2,6 +2,7 @@ from DataBase.LocalDataBase import LocalDataBase as ld
 from DataBase.GoogleSheets import GoogleSheet as gs
 from DataBase.firebase import firebase as fb
 import os
+import pandas as pd
 from dotenv import load_dotenv
 
 load_dotenv()   
@@ -98,9 +99,9 @@ def updateFirebase(sheetName):
 
         for buyOrder in list_buyOrders:
             id = buyOrder['Pedido Id']
-            print(f"Pedido Id: {id}\n")
-            print(buyOrder,'n')
-            firestore.addDocumentInCollection('buyOrders',id, buyOrder)
+            print(f"Pedido Id: {id}")
+            print(buyOrder,'\n')
+            firestore.addDocumentInCollection('buyOrders',str(id), buyOrder)
         print("Sincronización de pedidos finalizada.")
 
 def agrupar_por_pedido(data):
@@ -113,24 +114,27 @@ def agrupar_por_pedido(data):
         # Crear un nuevo diccionario para este pedido si aún no existe
         if pedido_id not in pedidos_dict:
             pedidos_dict[pedido_id] = {
-                "Pedido Id": row["Pedido Id"],
-                "Orden": row["Orden Id"],
-                "Fecha de carga": row["Fecha de carga"],
+                "Pedido Id": str(row["Pedido Id"]).split('.')[0] if not pd.isna(row["Pedido Id"]) else "",
+                "Orden": row["Orden Id"] if not pd.isna(row["Orden Id"]) else "",
+                "Fecha de carga": row["Fecha de carga"] if not pd.isna(row["Fecha de carga"]) else "",
                 "Razon Social": cliente_nombre,
-                "Marca": row["Marca"],
-                "Plazo de entrega": row["Plazo de entrega"],
-                "Comentarios": row["Comentarios"],
+                "Marca": row["Marca"] if not pd.isna(row["Marca"]) else "",
+                "Plazo de entrega": row["Plazo de entrega"] if not pd.isna(row["Plazo de entrega"]) else "",
+                "Comentarios": row["Comentarios"] if not pd.isna(row["Comentarios"]) else "",
+                "Tipo": row["Tipo"] if not pd.isna(row["Tipo"]) else "",
+                "Facturación": row["Facturación"] if not pd.isna(row["Facturación"]) else "",
                 "Articulos": []  # Lista para almacenar los detalles de los artículos
             }
 
         # Agregar detalles del artículo a la lista correspondiente
         articulo = f"articulo{len(pedidos_dict[pedido_id]['Articulos']) + 1}"
         pedidos_dict[pedido_id]["Articulos"].append({
-            articulo: row["Articulo "],
-            "Color": row["Color"],
-            "Modulos": row["Modulos"],
-            "Pares": row["Pares"]
+            articulo: str(row["Articulo "]) if not pd.isna(row["Articulo "]) else "",
+            "Color": row["Color"] if not pd.isna(row["Color"]) else "",
+            "Modulos": str(row["Modulos"]).split('.')[0] if not pd.isna(row["Modulos"]) else "",
+            "Pares": str(row["Pares"]).split('.')[0] if not pd.isna(row["Pares"]) else ""
         })
+
 
     # Convertir el diccionario en una lista de diccionarios
     lista_pedidos = list(pedidos_dict.values())
@@ -141,7 +145,7 @@ def getFromDb(dB, from_field, to_field, value):
         df = dbLocal[dB]
         return df[df[from_field] == value][to_field]._values[0]
     except Exception as e:
-        print("Error:" ,e)    
+        print("Error in getFromDb:" ,e)    
 
 def consolidateInfoClient(df):
     global nameClient
