@@ -131,7 +131,7 @@ def agrupar_por_pedido(data):
         pedidos_dict[pedido_id]["Articulos"].append({
             articulo: str(row["Articulo "]) if not pd.isna(row["Articulo "]) else "",
             "Color": row["Color"] if not pd.isna(row["Color"]) else "",
-            "Modulos": str(row["Modulos"]).split('.')[0] if not pd.isna(row["Modulos"]) else "",
+            "Entregados": str(row["Entregados"]).split('.')[0] if not pd.isna(row["Entregados"]) else "",
             "Pares": str(row["Pares"]).split('.')[0] if not pd.isna(row["Pares"]) else ""
         })
 
