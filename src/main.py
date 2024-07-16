@@ -6,6 +6,7 @@ load_dotenv()
 
 ORDERS = os.environ.get('SHEET_ORDERS')
 BUY_ORDERS = os.environ.get('SHEET_BUY_ORDERS')
+BILLINGS= os.environ.get('SHEET_BILLING')
 SHEET_CLIENTS = os.environ.get('SHEET_CLIENTS')
 
 ordersClient = dict()
@@ -42,12 +43,16 @@ while True:
     elif option == '3':
         option = input("\nIngrese 1 para sincronizar ordenes.\n" 
                     "Ingrese 2 para sincronizar pedidos.\n"
+                    "Ingrese 3 para sincronizar la facturación.\n"
                     "Presione q para volver. \n")
         if option == '1':
             fun.updateFirebase(ORDERS)
 
         elif option == '2':
             fun.updateFirebase(BUY_ORDERS)
+        
+        elif option == '3':
+            fun.updateFirebase(BILLINGS)
 
         elif option == 'q':
             continue

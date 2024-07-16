@@ -53,7 +53,7 @@ def getDataGs():
         dbAux[ORDERS] = aux[1]
         dbAux[BUY_ORDERS] = aux[2]
         dbAux[BILLING] = aux[3]
-        dbAux[PAYMENTS] = aux[4]
+        # dbAux[PAYMENTS] = aux[4]
         dbLocal = dbAux
 
     except Exception as e:
@@ -78,7 +78,7 @@ def saveLocalDb ():
     dbLocal[ORDERS].to_csv(R_ORDERS)
     dbLocal[BUY_ORDERS].to_csv(R_BUY_ORDERS)
     dbLocal[BILLING].to_csv(R_BILLING)
-    dbLocal[PAYMENTS].to_csv(R_PAYMENTS)
+    #dbLocal[PAYMENTS].to_csv(R_PAYMENTS)
 
 def updateFirebase(sheetName):
     if sheetName == 'Ordenes':
@@ -102,8 +102,64 @@ def updateFirebase(sheetName):
             print(f"Pedido Id: {id}")
             print(buyOrder,'\n')
             firestore.addDocumentInCollection('buyOrders',str(id), buyOrder)
+
         print("Sincronización de pedidos finalizada.")
 
+    elif sheetName == 'Facturacion':
+        print("Sincronizando datos de facturación en firestore...\n")
+        list_aux = list()
+        for i in range(len(dbLocal[sheetName].index)):
+            _data = ld.getDiccionaryFromRow(i, dbLocal[sheetName])
+            list_aux.append(_data)
+        list_billings = agrupar_por_facturacion(list_aux)
+
+        for billing in list_billings:
+            id = billing['Numero']
+            print(f"Número: {id}")
+            print(billing,'\n')
+            firestore.addDocumentInCollection('billings',str(id), billing)
+
+        print("Sincronización de facturación finalizada.")
+    else:
+        print("No hay datos para sincronizar.\n")
+
+def agrupar_por_facturacion(data):
+    billing_dict = {}  # Diccionario para agrupar por Pedido Id
+
+    for row in data:
+        billing_number = row["Numero"]
+        cliente_nombre = getFromDb(CLIENTS ,"Cliente Id", "Razon Social", row["Cliente Id"])
+        type_doc = row["Tipo Facturacion"]
+
+        # Crear un nuevo diccionario para este pedido si aún no existe
+        if billing_number not in billing_dict:
+            billing_dict[billing_number] = {
+                "Numero": str(row["Numero"]).split('.')[0] if not pd.isna(row["Numero"]) else "",
+                "Orden": row["Orden Id"] if not pd.isna(row["Orden Id"]) else "",
+                "Fecha": row["Fecha"] if not pd.isna(row["Fecha"]) else "",
+                "Razon Social": cliente_nombre,
+                "Marca": row["Marca"] if not pd.isna(row["Marca"]) else "",
+                "Total": row["Total"] if not pd.isna(row["Total"]) else "",
+                "Tipo Facturacion": type_doc  if not pd.isna(type_doc) else "",
+                "Fecha recepción": row["Fecha recepción"] if not pd.isna(row["Fecha recepción"]) else "",
+                "Fecha Pago": row["Fecha Pago"] if not pd.isna(row["Fecha Pago"]) else "",
+                "Articulos": []  # Lista para almacenar los detalles de los artículos
+            }
+
+        # Agregar detalles del artículo a la lista correspondiente
+        articulo = f"articulo{len(billing_dict[billing_number]['Articulos']) + 1}"
+        billing_dict[billing_number]["Articulos"].append({
+            articulo: str(row["Articulo "]) if not pd.isna(row["Articulo "]) else "",
+            "Color": row["Color"] if not pd.isna(row["Color"]) else "",
+            "Pares": str(row["Pares"]).split('.')[0] if not pd.isna(row["Pares"]) else "",
+            "Importe": row["Importe"] if not pd.isna(row["Importe"]) else ""
+        })
+        
+    # Convertir el diccionario en una lista de diccionarios
+    billing_list = list(billing_dict.values())
+    return billing_list
+
+    
 def agrupar_por_pedido(data):
     pedidos_dict = {}  # Diccionario para agrupar por Pedido Id
 
@@ -134,8 +190,6 @@ def agrupar_por_pedido(data):
             "Entregados": str(row["Entregados"]).split('.')[0] if not pd.isna(row["Entregados"]) else "",
             "Pares": str(row["Pares"]).split('.')[0] if not pd.isna(row["Pares"]) else ""
         })
-
-
     # Convertir el diccionario en una lista de diccionarios
     lista_pedidos = list(pedidos_dict.values())
     return lista_pedidos
