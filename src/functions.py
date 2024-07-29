@@ -1,58 +1,39 @@
 from DataBase.LocalDataBase import LocalDataBase as ld
 from DataBase.GoogleSheets import GoogleSheet as gs
 from DataBase.firebase import firebase as fb
-import os
 import pandas as pd
+import headers as hs
 from dotenv import load_dotenv
 
-load_dotenv()   
-
-R_ORDERS = os.environ.get('R_ORDERS')
-R_CLIENTS = os.environ.get('R_CLIENTS')
-R_BUY_ORDERS = os.environ.get('R_BUY_ORDERS')
-R_BILLING = os.environ.get('R_BILLING')
-R_PAYMENTS = os.environ.get('R_PAYMENTS')
-
-ORDERS = os.environ.get('SHEET_ORDERS')
-BUY_ORDERS = os.environ.get('SHEET_BUY_ORDERS')
-CLIENTS = os.environ.get('SHEET_CLIENTS')
-BILLING = os.environ.get('SHEET_BILLING')
-PAYMENTS = os.environ.get('SHEET_PAYMENTS')
-
-JSON_FILE = os.environ.get('JSON_FILE')
-DOCUMENT = os.environ.get('DOCUMENT_NAME')
-
-PATH_AUTH_FIREBASE = os.environ.get('PATH_AUTH_FIREBASE')
-
-firestore = fb(PATH_AUTH_FIREBASE)
-dataBaseList = [R_CLIENTS,R_ORDERS,R_BUY_ORDERS]
-nameSheets = [CLIENTS, ORDERS, BUY_ORDERS, BILLING, PAYMENTS]
+firestore = fb(hs.PATH_AUTH_FIREBASE)
+dataBaseList = [hs.R_CLIENTS,hs.R_ORDERS,hs.R_BUY_ORDERS]
+nameSheets = [hs.CLIENTS, hs.ORDERS, hs.BUY_ORDERS, hs.BILLING, hs.PAYMENTS]
 dbLocal = dict()
 
 def init():
      for name in nameSheets:
-        if name == CLIENTS:
-            dbLocal[name] = ld(R_CLIENTS).filterByNaN()
-        elif name == ORDERS:
-            dbLocal[name] = ld(R_ORDERS).filterByNaN()
-        elif name == BUY_ORDERS:
-            dbLocal[name] = ld(R_BUY_ORDERS).filterByNaN()
-        elif name == BILLING:
-            dbLocal[name] = ld(R_BILLING).filterByNaN()
-        elif name == PAYMENTS:
-            dbLocal[name] = ld(R_PAYMENTS).filterByNaN()
+        if name == hs.CLIENTS:
+            dbLocal[name] = ld(hs.R_CLIENTS).filterByNaN()
+        elif name == hs.ORDERS:
+            dbLocal[name] = ld(hs.R_ORDERS).filterByNaN()
+        elif name == hs.BUY_ORDERS:
+            dbLocal[name] = ld(hs.R_BUY_ORDERS).filterByNaN()
+        elif name == hs.BILLING:
+            dbLocal[name] = ld(hs.R_BILLING).filterByNaN()
+        elif name == hs.PAYMENTS:
+            dbLocal[name] = ld(hs.R_PAYMENTS).filterByNaN()
             
 def getDataGs():
     global dbLocal
     try:
         dbAux= dict()
         print('Descargando...\n')
-        sheets = gs(JSON_FILE, DOCUMENT, sheet = 'allSheets')
+        sheets = gs(hs.JSON_FILE, hs.DOCUMENT, sheet = 'allSheets')
         aux = sheets.getAllSheets()
-        dbAux[CLIENTS] = aux[0]
-        dbAux[ORDERS] = aux[1]
-        dbAux[BUY_ORDERS] = aux[2]
-        dbAux[BILLING] = aux[3]
+        dbAux[hs.CLIENTS] = aux[0]
+        dbAux[hs.ORDERS] = aux[1]
+        dbAux[hs.BUY_ORDERS] = aux[2]
+        dbAux[hs.BILLING] = aux[3]
         # dbAux[PAYMENTS] = aux[4]
         dbLocal = dbAux
 
@@ -67,18 +48,19 @@ def checkDbIsEmpty(sheetName= None):
             return dbLocal[sheetName].empty
         else:
             raise ValueError(f"Sheet '{sheetName}' not found in dbLocal")
-
                 
 def printDb(sheetName):
     print(dbLocal[sheetName],'\n')
 
 def saveLocalDb ():
-    print("Creando una copia local de los datos...\n")
-    dbLocal[CLIENTS].to_csv(R_CLIENTS)
-    dbLocal[ORDERS].to_csv(R_ORDERS)
-    dbLocal[BUY_ORDERS].to_csv(R_BUY_ORDERS)
-    dbLocal[BILLING].to_csv(R_BILLING)
-    #dbLocal[PAYMENTS].to_csv(R_PAYMENTS)
+    try:
+        dbLocal[hs.CLIENTS].to_csv(hs.TEST_NEW_CLIENTS)
+        dbLocal[hs.ORDERS].to_csv(hs.TEST_NEW_ORDERS)
+        dbLocal[hs.BUY_ORDERS].to_csv(hs.TEST_NEW_BUY_ORDERS)
+        dbLocal[hs.BILLING].to_csv(hs.TEST_NEW_BILLING)
+        #dbLocal[PAYMENTS].to_csv(R_PAYMENTS)}
+    except Exception as e:
+        print (f"In saveLocalDb: {e}")
 
 def updateFirebase(sheetName):
     if sheetName == 'Ordenes':
@@ -128,7 +110,7 @@ def agrupar_por_facturacion(data):
 
     for row in data:
         billing_number = row["Numero"]
-        cliente_nombre = getFromDb(CLIENTS ,"Cliente Id", "Razon Social", row["Cliente Id"])
+        cliente_nombre = getFromDb(hs.CLIENTS ,"Cliente Id", "Razon Social", row["Cliente Id"])
         type_doc = row["Tipo Facturacion"]
 
         # Crear un nuevo diccionario para este pedido si aún no existe
@@ -165,7 +147,7 @@ def agrupar_por_pedido(data):
 
     for row in data:
         pedido_id = row["Pedido Id"]
-        cliente_nombre = getFromDb(CLIENTS ,"Cliente Id", "Razon Social", row["Cliente Id"])
+        cliente_nombre = getFromDb(hs.CLIENTS ,"Cliente Id", "Razon Social", row["Cliente Id"])
 
         # Crear un nuevo diccionario para este pedido si aún no existe
         if pedido_id not in pedidos_dict:
