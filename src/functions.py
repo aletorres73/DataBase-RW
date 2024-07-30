@@ -81,7 +81,7 @@ def updateFirebase(sheetName):
                 _data = ld.getDiccionaryFromRow(i, to_update)
                 print(_data,'\n')
                 firestore.addDocumentInCollection('Orders', _data['N° '], _data)
-            updateLocalDb(sheetName,df)
+            # updateLocalDb(sheetName,df)
             print("Sincronización de pedidos finalizada.")
         else:
             print("Sin datos en ordenes para actualizar.\n")
