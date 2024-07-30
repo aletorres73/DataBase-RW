@@ -1,4 +1,6 @@
 import pandas as pd
+from deepdiff import DeepDiff
+import json
 
 class LocalDataBase:
     def __init__(self, path :str) -> None:
@@ -26,7 +28,7 @@ class LocalDataBase:
             return self.dataFrame
         else:
             # filterData = self.dataFrame.dropna(subset=['Fecha de carga']).replace(pd.NA,"")
-            self.dataFrame = self.dataFrame.drop(columns= 'Unnamed: 0')
+            self.dataFrame = self.dataFrame.drop(columns= 'Unnamed: 0').replace(pd.NA,"")
             return self.dataFrame
 
     def getDiccionaryFromRowLocal(self, index, df=None):
@@ -82,6 +84,73 @@ class LocalDataBase:
         finalResult = {clientName: datos.reset_index(drop=True) for clientName, datos in ordersByClient.items()}
 
         return list(finalResult.keys()),dict(finalResult)
-    
+
     def isEmpty(self):
         return self.dataFrame.empty
+    
+    def compareDataFrames(newDf: pd.DataFrame, oldDf: pd.DataFrame) -> list:
+        data = list()
+        if not newDf.empty and not oldDf.empty:
+            if (len(newDf) == len(oldDf)):
+                for i in range(len(newDf)):
+                    if not newDf.loc[i].equals(oldDf.loc[i]):
+                        _newRow = newDf.iloc[i].to_dict()
+                        data.append(_newRow)          
+                return data
+            
+            elif len(newDf) > len(oldDf):
+                sizeNewdf = len(newDf)
+                for i in range(len(oldDf)):
+                        if not newDf.loc[i].equals(oldDf.loc[i]):
+                            _newRow = newDf.iloc[i].to_dict()  
+                            data.append(_newRow)  
+
+                for j in range(len(oldDf), sizeNewdf):
+                    _newRow = newDf.iloc[j].to_dict()
+                    data.append(_newRow)
+                return data
+        return data
+    
+    def getDictionaryListFromDf(df :pd.DataFrame) -> list:
+        if (len(df)>0):
+            listDict = [df.iloc[i].to_dict() for i in range(len(df))]
+            return listDict
+        else:
+            return []
+    
+    def joinListBilling(oldList: list[dict], newList: list[dict]) ->list[dict]:
+        """
+        Combina dos listas de diccionarios actualizando la información en el diccionario original.
+
+        Args:
+            oldList (list[dict]): Lista original de diccionarios.
+            newList (list[dict]): Lista de diccionarios con información actualizada.
+
+        Returns:
+            result (list[dict]): Lista de diccionarios combinada y actualizada.
+        """
+        # Crear un diccionario auxiliar para buscar por clave 'Numero'
+        num_dict = {d.get('Numero', ''): d for d in oldList}
+        result_dict= dict()
+
+        # Recorrer la nueva lista y actualizar los diccionarios originales
+        for new_dict in newList:
+            numero = new_dict.get('Numero', '')
+            if numero in num_dict:
+                original_dict = num_dict[numero]
+
+                diff = DeepDiff(original_dict,new_dict).to_json()
+                parsed_diff = json.loads(diff)
+                # print(parsed_diff)
+                for key,value in parsed_diff['values_changed'].items():
+                    split_key = [s.replace("'","").replace(']','') for s in str(key).split("[")]
+                    if 'Articulos' in split_key:
+                        # oldValues = original_dict['Articulos'][int(split_key[2])].items().mapping.get(split_key[3],'')
+                        # print(numero)
+                        # print(f"New [Key: {split_key[1:]} -> Value: {value['new_value']}]")
+                        # print(f"Old [Key: {split_key[3]} -> Value: {oldValues}]")
+                        original_dict['Articulos'][int(split_key[2])][split_key[3]] = value['new_value']
+                        result_dict[numero] = original_dict
+        result_list = list(result_dict.values())
+
+        return result_list

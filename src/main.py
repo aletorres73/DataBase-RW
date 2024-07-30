@@ -5,51 +5,52 @@ from os import _exit
 
 load_dotenv()   
 
-ordersClient = dict()
-balanceClient = dict()
-nameClient = list()                
+db = dict()                
 
-print("\nIniciando...\n")
-fun.init()
+print("\nIniciando...")
+db = fun.init()
 
 while True:
-    option = input("\nElija una opción.\n\n"
-        "Obtener ordenes de clientes: opción 1\n"
+    option = input("Elija una opción.\n\n"
+        "Ver ordenes de clientes: opción 1\n"
         "Obtener repositorio de Google Sheets: opción 2\n"
-        "Sincronizar en la nube de Firestore: opción 3\n"
+        "Sincronizar la base de datos en la nube de Firestore: opción 3\n"
         "Ver información por cliente: opción 4\n"
         "Salir : Opción 5\n")
 
     if option == '1':
-        if(fun.checkDbIsEmpty(hd.ORDERS)):
-            fun.getDataGs()
-            fun.saveLocalDb()
-            fun.printDb(hd.ORDERS)
+        if(fun.checkDbIsEmpty(hd.ORDERS, db)):
+            db = fun.getDataGs()
+            fun.saveLocalDb(db)
+            print(db[hd.ORDERS],'\n')
         else:
-            fun.printDb(hd.ORDERS)
+            print(db[hd.ORDERS],'\n')
 
     elif option == '2':
-        fun.getDataGs()
-        if fun.checkDbIsEmpty():
-            print("No hay datos provenientes de google sheets...\n")
+        db = fun.getDataGs()
+        if fun.checkDbIsEmpty(db= db):
+            print("No hay datos provenientes de google sheets...")
         else:
-            print("Creando una copia local de los datos...\n")
-            fun.saveLocalDb()
-            print("Base de datos local sincronizada con google sheets.\n")
+            print("Creando una copia local de los datos...")
+            fun.saveLocalDb(db)
+            print("Base de datos local sincronizada con google sheets.")
         
     elif option == '3':
         option = input("\nIngrese 1 para sincronizar ordenes.\n" 
                     "Ingrese 2 para sincronizar pedidos.\n"
                     "Ingrese 3 para sincronizar la facturación.\n"
-                    "Presione q para volver. \n")
+                    "Presione q para volver.")
         if option == '1':
+            print("Sincronizando datos de ordenes en firestore...")
             fun.updateFirebase(hd.ORDERS)
 
         elif option == '2':
+            print("Sincronizando datos de pedidos en firestore...")
             fun.updateFirebase(hd.BUY_ORDERS)
         
         elif option == '3':
-            fun.updateFirebase(hd.BILLINGS)
+            print("Sincronizando datos de facturación en firestore...\n")
+            fun.updateFirebase(hd.BILLING)
 
         elif option == 'q':
             continue

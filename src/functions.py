@@ -3,105 +3,131 @@ from DataBase.GoogleSheets import GoogleSheet as gs
 from DataBase.firebase import firebase as fb
 import pandas as pd
 import headers as hs
-from dotenv import load_dotenv
 
 firestore = fb(hs.PATH_AUTH_FIREBASE)
 dataBaseList = [hs.R_CLIENTS,hs.R_ORDERS,hs.R_BUY_ORDERS]
 nameSheets = [hs.CLIENTS, hs.ORDERS, hs.BUY_ORDERS, hs.BILLING, hs.PAYMENTS]
-dbLocal = dict()
 
 def init():
-     for name in nameSheets:
+    db = dict()
+    for name in nameSheets:
         if name == hs.CLIENTS:
-            dbLocal[name] = ld(hs.R_CLIENTS).filterByNaN()
+            db[name] = ld(hs.TEST_OLD_CLIENTS).filterByNaN()
         elif name == hs.ORDERS:
-            dbLocal[name] = ld(hs.R_ORDERS).filterByNaN()
+            db[name] = ld(hs.TEST_OLD_ORDERS).filterByNaN()
         elif name == hs.BUY_ORDERS:
-            dbLocal[name] = ld(hs.R_BUY_ORDERS).filterByNaN()
+            db[name] = ld(hs.TEST_OLD_BUY_ORDERS).filterByNaN()
         elif name == hs.BILLING:
-            dbLocal[name] = ld(hs.R_BILLING).filterByNaN()
+            db[name] = ld(hs.TEST_OLD_BILLING).filterByNaN()
         elif name == hs.PAYMENTS:
-            dbLocal[name] = ld(hs.R_PAYMENTS).filterByNaN()
+            db[name] = ld(hs.TEST_OLD_PAYMENTS).filterByNaN()
+    return db
             
 def getDataGs():
-    global dbLocal
     try:
         dbAux= dict()
         print('Descargando...\n')
-        sheets = gs(hs.JSON_FILE, hs.DOCUMENT, sheet = 'allSheets')
-        aux = sheets.getAllSheets()
-        dbAux[hs.CLIENTS] = aux[0]
-        dbAux[hs.ORDERS] = aux[1]
-        dbAux[hs.BUY_ORDERS] = aux[2]
-        dbAux[hs.BILLING] = aux[3]
-        # dbAux[PAYMENTS] = aux[4]
-        dbLocal = dbAux
+        sheets = gs(hs.JSON_FILE, hs.DOCUMENT, sheet = 'allSheets').getAllSheets()
+        dbAux[hs.CLIENTS] = sheets[0]
+        dbAux[hs.ORDERS] = sheets[1]
+        dbAux[hs.BUY_ORDERS] = sheets[2]
+        dbAux[hs.BILLING] = sheets[3]
+        # dbAux[PAYMENTS] = sheets[4]
+        return dbAux
 
     except Exception as e:
         print (f"Error: {e}")
 
-def checkDbIsEmpty(sheetName= None):
+def checkDbIsEmpty(sheetName = None , db: dict = None) -> bool: 
     if sheetName is None:
-        return all(value.empty for value in dbLocal.values())
+        return all(value.empty for value in db.values())
     else:
-        if sheetName in dbLocal:
-            return dbLocal[sheetName].empty
+        if sheetName in db.keys():
+            return db[sheetName].empty
         else:
             raise ValueError(f"Sheet '{sheetName}' not found in dbLocal")
                 
-def printDb(sheetName):
-    print(dbLocal[sheetName],'\n')
+# def printDb(sheetName):
+#     print(dbLocal[sheetName],'\n')
 
-def saveLocalDb ():
+def saveLocalDb (db: dict = None):
     try:
-        dbLocal[hs.CLIENTS].to_csv(hs.TEST_NEW_CLIENTS)
-        dbLocal[hs.ORDERS].to_csv(hs.TEST_NEW_ORDERS)
-        dbLocal[hs.BUY_ORDERS].to_csv(hs.TEST_NEW_BUY_ORDERS)
-        dbLocal[hs.BILLING].to_csv(hs.TEST_NEW_BILLING)
+        db[hs.CLIENTS].to_csv(hs.TEST_NEW_CLIENTS)
+        db[hs.ORDERS].to_csv(hs.TEST_NEW_ORDERS)
+        db[hs.BUY_ORDERS].to_csv(hs.TEST_NEW_BUY_ORDERS)
+        db[hs.BILLING].to_csv(hs.TEST_NEW_BILLING)
         #dbLocal[PAYMENTS].to_csv(R_PAYMENTS)}
     except Exception as e:
-        print (f"In saveLocalDb: {e}")
+        print (f"In saveLocalDb: {e}")    
+
+def updateLocalDb(sheetName, df : pd.DataFrame):
+    if sheetName == hs.ORDERS:
+        df.to_csv(hs.TEST_OLD_ORDERS)
+    elif sheetName == hs.BUY_ORDERS:
+        df.to_csv(hs.TEST_NEW_BUY_ORDERS)
+    elif sheetName == hs.BILLING:
+        df.to_csv(hs.TEST_OLD_BILLING)
 
 def updateFirebase(sheetName):
-    if sheetName == 'Ordenes':
-        print("Sincronizando datos de ordenes en firestore...\n")
-        for i in range(len(dbLocal[sheetName].index)):
-            _data = ld.getDiccionaryFromRow(i, dbLocal[sheetName])
-            print(_data,'\n')
-            firestore.addDocumentInCollection('Orders', _data['N° '], _data)
-        print("Sincronización de pedidos finalizada.")
+    if sheetName == hs.ORDERS:
+        old_df = ld(hs.TEST_OLD_ORDERS).filterByNaN()
+        new_df = ld(hs.TEST_NEW_ORDERS).filterByNaN()
+        # to_update = ld.compareDataFrames(new_df, old_df)
 
-    elif sheetName == 'Pedidos':
-        print("Sincronizando datos de pedidos en firestore...\n")
-        list_aux = list()
-        for i in range(len(dbLocal[sheetName].index)):
-            _data = ld.getDiccionaryFromRow(i, dbLocal[sheetName])
-            list_aux.append(_data)
-        list_buyOrders = agrupar_por_pedido(list_aux)
+        ##Tratar de obtener los diccionarios a partir de algún metodo en LocalDataBase
 
-        for buyOrder in list_buyOrders:
-            id = buyOrder['Pedido Id']
-            print(f"Pedido Id: {id}")
-            print(buyOrder,'\n')
-            firestore.addDocumentInCollection('buyOrders',str(id), buyOrder)
+        if not (len(to_update)>0):
+            for i in range(len(to_update)):
+                _data = ld.getDiccionaryFromRow(i, to_update)
+                print(_data,'\n')
+                firestore.addDocumentInCollection('Orders', _data['N° '], _data)
+            updateLocalDb(sheetName,df)
+            print("Sincronización de pedidos finalizada.")
+        else:
+            print("Sin datos en ordenes para actualizar.\n")
 
-        print("Sincronización de pedidos finalizada.")
+    elif sheetName == hs.BUY_ORDERS:
+        old_df = ld(hs.TEST_OLD_BUY_ORDERS).filterByNaN()
+        new_df = ld(hs.TEST_NEW_BUY_ORDERS).filterByNaN()
+        to_update = ld.compareDataFrames(new_df, old_df)
+        list_old_data = ld.getDictionaryListFromDf(old_df)
 
-    elif sheetName == 'Facturacion':
-        print("Sincronizando datos de facturación en firestore...\n")
-        list_aux = list()
-        for i in range(len(dbLocal[sheetName].index)):
-            _data = ld.getDiccionaryFromRow(i, dbLocal[sheetName])
-            list_aux.append(_data)
-        list_billings = agrupar_por_facturacion(list_aux)
+        if (len(to_update)>0): 
+            list_old_billings = agrupar_por_pedido(list_old_data)
+            list_new_billngs = agrupar_por_pedido(to_update)
+            joined_data = ld.joinListBilling(list_old_billings, list_new_billngs)
 
-        for billing in list_billings:
-            id = billing['Numero']
-            print(f"Número: {id}")
-            print(billing,'\n')
-            firestore.addDocumentInCollection('billings',str(id), billing)
+            for buyOrder in joined_data:
+                id = buyOrder['Pedido Id']
+                print(f"Pedido Id: {id}")
+                print(buyOrder,'\n')
+                # firestore.addDocumentInCollection('buyOrders',str(id), buyOrder)
+            # updateLocalDb(sheetName,df)
+            print("Sincronización de pedidos finalizada.")
+        else:
+            print("Sin datos en pedidos para actualizar.\n")
 
-        print("Sincronización de facturación finalizada.")
+    elif sheetName == hs.BILLING:
+        old_df = ld(hs.TEST_OLD_BILLING).filterByNaN()
+        new_df = ld(hs.TEST_NEW_BILLING).filterByNaN()
+        to_update = ld.compareDataFrames(new_df, old_df)
+        list_old_data = ld.getDictionaryListFromDf(old_df)
+        
+        if (len(to_update)>0): 
+            list_old_billings = agrupar_por_facturacion(list_old_data)
+            list_new_billngs = agrupar_por_facturacion(to_update)
+            joined_data = ld.joinListBilling(list_old_billings, list_new_billngs)
+        
+            for billing in joined_data:
+                id = billing['Numero']
+                print(f"Número: {id}")
+                print(billing,'\n')
+                # firestore.addDocumentInCollection('billings',str(id), billing)
+            # updateLocalDb(sheetName,df)
+            print("Sincronización de facturación finalizada.")
+        else:
+            print("Sin datos en facturazión para actualizar.\n")
+        
     else:
         print("No hay datos para sincronizar.\n")
 
@@ -176,10 +202,11 @@ def agrupar_por_pedido(data):
     lista_pedidos = list(pedidos_dict.values())
     return lista_pedidos
 
-def getFromDb(dB, from_field, to_field, value):
+def getFromDb(name, from_field, to_field, value):
     try:
-        df = dbLocal[dB]
-        return df[df[from_field] == value][to_field]._values[0]
+        if name == hs.CLIENTS:
+            db = ld(hs.TEST_NEW_CLIENTS).filterByNaN()
+            return db[db[from_field] == int(value)][to_field]._values[0]
     except Exception as e:
         print("Error in getFromDb:" ,e)    
 
