@@ -80,7 +80,7 @@ def updateFirebase(sheetName):
             for i in range(len(to_update)):
                 _data = ld.getDiccionaryFromRow(i, to_update)
                 print(_data,'\n')
-                firestore.addDocumentInCollection('Orders', _data['N° '], _data)
+                # firestore.addDocumentInCollection('Orders', _data['N° '], _data)
             # updateLocalDb(sheetName,df)
             print("Sincronización de pedidos finalizada.")
         else:
@@ -93,9 +93,9 @@ def updateFirebase(sheetName):
         list_old_data = ld.getDictionaryListFromDf(old_df)
 
         if (len(to_update)>0): 
-            list_old_billings = agrupar_por_pedido(list_old_data)
-            list_new_billngs = agrupar_por_pedido(to_update)
-            joined_data = ld.joinListBilling(list_old_billings, list_new_billngs)
+            list_old = agrupar_por_pedido(list_old_data)
+            list_new = agrupar_por_pedido(to_update)
+            joined_data = ld.joinList(list_old, list_new, 'Pedido Id')
 
             for buyOrder in joined_data:
                 id = buyOrder['Pedido Id']
@@ -114,9 +114,9 @@ def updateFirebase(sheetName):
         list_old_data = ld.getDictionaryListFromDf(old_df)
         
         if (len(to_update)>0): 
-            list_old_billings = agrupar_por_facturacion(list_old_data)
-            list_new_billngs = agrupar_por_facturacion(to_update)
-            joined_data = ld.joinListBilling(list_old_billings, list_new_billngs)
+            list_old = agrupar_por_facturacion(list_old_data)
+            list_new = agrupar_por_facturacion(to_update)
+            joined_data = ld.joinList(list_old, list_new, 'Numero')
         
             for billing in joined_data:
                 id = billing['Numero']

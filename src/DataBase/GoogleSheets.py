@@ -37,7 +37,7 @@ class GoogleSheet:
 
         elif sheet_name == 'Pedidos':
             sheet = self.sheets[2]
-            values = self.read_data(sheet,"A:K")
+            values = self.read_data(sheet,"A:M")
             df = pd.DataFrame(values[1:], columns=values[0])
             return df
 

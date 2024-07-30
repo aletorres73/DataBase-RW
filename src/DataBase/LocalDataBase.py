@@ -118,7 +118,7 @@ class LocalDataBase:
         else:
             return []
     
-    def joinListBilling(oldList: list[dict], newList: list[dict]) ->list[dict]:
+    def joinList(oldList: list[dict], newList: list[dict], type: str) ->list[dict]:
         """
         Combina dos listas de diccionarios actualizando la información en el diccionario original.
 
@@ -130,27 +130,25 @@ class LocalDataBase:
             result (list[dict]): Lista de diccionarios combinada y actualizada.
         """
         # Crear un diccionario auxiliar para buscar por clave 'Numero'
-        num_dict = {d.get('Numero', ''): d for d in oldList}
+        num_dict = {d.get(type, ''): d for d in oldList}
         result_dict= dict()
 
         # Recorrer la nueva lista y actualizar los diccionarios originales
         for new_dict in newList:
-            numero = new_dict.get('Numero', '')
+            numero = new_dict.get(type, '')
             if numero in num_dict:
                 original_dict = num_dict[numero]
 
                 diff = DeepDiff(original_dict,new_dict).to_json()
                 parsed_diff = json.loads(diff)
-                # print(parsed_diff)
                 for key,value in parsed_diff['values_changed'].items():
                     split_key = [s.replace("'","").replace(']','') for s in str(key).split("[")]
+
                     if 'Articulos' in split_key:
-                        # oldValues = original_dict['Articulos'][int(split_key[2])].items().mapping.get(split_key[3],'')
-                        # print(numero)
-                        # print(f"New [Key: {split_key[1:]} -> Value: {value['new_value']}]")
-                        # print(f"Old [Key: {split_key[3]} -> Value: {oldValues}]")
                         original_dict['Articulos'][int(split_key[2])][split_key[3]] = value['new_value']
                         result_dict[numero] = original_dict
+                    else:
+                        continue
         result_list = list(result_dict.values())
 
         return result_list
