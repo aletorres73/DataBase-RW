@@ -64,7 +64,7 @@ def updateLocalDb(sheetName, df : pd.DataFrame):
     if sheetName == hs.ORDERS:
         df.to_csv(hs.TEST_OLD_ORDERS)
     elif sheetName == hs.BUY_ORDERS:
-        df.to_csv(hs.TEST_NEW_BUY_ORDERS)
+        df.to_csv(hs.TEST_OLD_BUY_ORDERS)
     elif sheetName == hs.BILLING:
         df.to_csv(hs.TEST_OLD_BILLING)
 
@@ -72,16 +72,13 @@ def updateFirebase(sheetName):
     if sheetName == hs.ORDERS:
         old_df = ld(hs.TEST_OLD_ORDERS).filterByNaN()
         new_df = ld(hs.TEST_NEW_ORDERS).filterByNaN()
-        # to_update = ld.compareDataFrames(new_df, old_df)
+        to_update = ld.compareDataFrames(new_df, old_df)
 
-        ##Tratar de obtener los diccionarios a partir de algún metodo en LocalDataBase
-
-        if not (len(to_update)>0):
-            for i in range(len(to_update)):
-                _data = ld.getDiccionaryFromRow(i, to_update)
-                print(_data,'\n')
-                # firestore.addDocumentInCollection('Orders', _data['N° '], _data)
-            # updateLocalDb(sheetName,df)
+        if (len(to_update)>0):
+            for i in to_update:
+                print(i,'\n')
+                firestore.addDocumentInCollection('Orders', i['N° '], i)
+            updateLocalDb(sheetName,new_df)
             print("Sincronización de pedidos finalizada.")
         else:
             print("Sin datos en ordenes para actualizar.\n")
@@ -101,8 +98,8 @@ def updateFirebase(sheetName):
                 id = buyOrder['Pedido Id']
                 print(f"Pedido Id: {id}")
                 print(buyOrder,'\n')
-                # firestore.addDocumentInCollection('buyOrders',str(id), buyOrder)
-            # updateLocalDb(sheetName,df)
+                firestore.addDocumentInCollection('buyOrders',str(id), buyOrder)
+            updateLocalDb(sheetName,new_df)
             print("Sincronización de pedidos finalizada.")
         else:
             print("Sin datos en pedidos para actualizar.\n")
@@ -122,8 +119,8 @@ def updateFirebase(sheetName):
                 id = billing['Numero']
                 print(f"Número: {id}")
                 print(billing,'\n')
-                # firestore.addDocumentInCollection('billings',str(id), billing)
-            # updateLocalDb(sheetName,df)
+                firestore.addDocumentInCollection('billings',str(id), billing)
+            updateLocalDb(sheetName,new_df)
             print("Sincronización de facturación finalizada.")
         else:
             print("Sin datos en facturazión para actualizar.\n")

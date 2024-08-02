@@ -138,17 +138,21 @@ class LocalDataBase:
             numero = new_dict.get(type, '')
             if numero in num_dict:
                 original_dict = num_dict[numero]
-
                 diff = DeepDiff(original_dict,new_dict).to_json()
                 parsed_diff = json.loads(diff)
-                for key,value in parsed_diff['values_changed'].items():
-                    split_key = [s.replace("'","").replace(']','') for s in str(key).split("[")]
+                if len(parsed_diff)>0:
+                    for key,value in parsed_diff['values_changed'].items():
+                        split_key = [s.replace("'","").replace(']','') for s in str(key).split("[")]
+                        if 'Articulos' in split_key:
+                            original_dict['Articulos'][int(split_key[2])][split_key[3]] = value['new_value']
+                        else:
+                            original_dict[split_key[1]]= value['new_value']
+                    result_dict[numero] = original_dict
+                else:
+                    result_dict[numero] = original_dict
+            else:
+                result_dict[numero] = new_dict
 
-                    if 'Articulos' in split_key:
-                        original_dict['Articulos'][int(split_key[2])][split_key[3]] = value['new_value']
-                        result_dict[numero] = original_dict
-                    else:
-                        continue
         result_list = list(result_dict.values())
 
         return result_list
