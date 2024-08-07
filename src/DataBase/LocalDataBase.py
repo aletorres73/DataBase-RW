@@ -95,6 +95,9 @@ class LocalDataBase:
                 for i in range(len(newDf)):
                     if not newDf.loc[i].equals(oldDf.loc[i]):
                         _newRow = newDf.iloc[i].to_dict()
+                        for key,value in _newRow.items():
+                            if isinstance(value, (int, float, bool)):
+                                _newRow[key] = str(value) if str(value)!='nan' else ''
                         data.append(_newRow)          
                 return data
             
