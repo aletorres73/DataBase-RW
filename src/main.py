@@ -1,9 +1,9 @@
 import functions as fun
 import headers as hd
 from dotenv import load_dotenv
-from os import _exit
+from os import _exit, system
 
-load_dotenv()   
+# load_dotenv()   
 
 db = dict()                
 
@@ -36,10 +36,11 @@ while True:
             print("Base de datos local sincronizada con google sheets.")
         
     elif option == '3':
+        system('cls')
         option = input("\nIngrese 1 para sincronizar ordenes.\n" 
                     "Ingrese 2 para sincronizar pedidos.\n"
                     "Ingrese 3 para sincronizar la facturación.\n"
-                    "Presione q para volver.")
+                    "Presione q para volver.\n")
         if option == '1':
             print("Sincronizando datos de ordenes en firestore...")
             fun.updateFirebase(hd.ORDERS)

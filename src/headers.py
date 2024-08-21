@@ -1,4 +1,7 @@
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 ORDERS = os.environ.get('SHEET_ORDERS')
 BUY_ORDERS = os.environ.get('SHEET_BUY_ORDERS')
