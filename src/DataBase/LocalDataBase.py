@@ -89,15 +89,17 @@ class LocalDataBase:
         return self.dataFrame.empty
     
     def compareDataFrames(newDf: pd.DataFrame, oldDf: pd.DataFrame) -> list:
+        def check_instance():
+            for key,value in _newRow.items():
+                            if isinstance(value, (int, float, bool)):
+                                _newRow[key] = str(value) if str(value)!='nan' else ''
         data = list()
         if not newDf.empty and not oldDf.empty:
             if (len(newDf) == len(oldDf)):
                 for i in range(len(newDf)):
                     if not newDf.loc[i].equals(oldDf.loc[i]):
                         _newRow = newDf.iloc[i].to_dict()
-                        for key,value in _newRow.items():
-                            if isinstance(value, (int, float, bool)):
-                                _newRow[key] = str(value) if str(value)!='nan' else ''
+                        check_instance()
                         data.append(_newRow)          
                 return data
             
@@ -105,11 +107,13 @@ class LocalDataBase:
                 sizeNewdf = len(newDf)
                 for i in range(len(oldDf)):
                         if not newDf.loc[i].equals(oldDf.loc[i]):
-                            _newRow = newDf.iloc[i].to_dict()  
+                            _newRow = newDf.iloc[i].to_dict()
+                            check_instance()  
                             data.append(_newRow)  
 
                 for j in range(len(oldDf), sizeNewdf):
                     _newRow = newDf.iloc[j].to_dict()
+                    check_instance()
                     data.append(_newRow)
                 return data
         return data
