@@ -191,7 +191,7 @@ def agrupar_por_pedido(data):
         # Agregar detalles del artículo a la lista correspondiente
         # articulo = f"articulo{len(pedidos_dict[pedido_id]['Articulos']) + 1}"
         pedidos_dict[pedido_id]["Articulos"].append({
-            articulo: str(row["Articulo "]) if not pd.isna(row["Articulo "]) else "",
+            "Articulo": str(row["Articulo "]) if not pd.isna(row["Articulo "]) else "",
             "Color": row["Color"] if not pd.isna(row["Color"]) else "",
             "Entregados": str(row["Entregados"]).split('.')[0] if not pd.isna(row["Entregados"]) else "",
             "Pares": str(row["Pares"]).split('.')[0] if not pd.isna(row["Pares"]) else ""
