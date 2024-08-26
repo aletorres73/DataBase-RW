@@ -152,9 +152,10 @@ def agrupar_por_facturacion(data):
             }
 
         # Agregar detalles del artículo a la lista correspondiente
-        articulo = f"articulo{len(billing_dict[billing_number]['Articulos']) + 1}"
+        # articulo = f"articulo{len(billing_dict[billing_number]['Articulos']) + 1}"
+
         billing_dict[billing_number]["Articulos"].append({
-            articulo: str(row["Articulo "]) if not pd.isna(row["Articulo "]) else "",
+            "Articulo": str(row["Articulo "]) if not pd.isna(row["Articulo "]) else "",
             "Color": row["Color"] if not pd.isna(row["Color"]) else "",
             "Pares": str(row["Pares"]).split('.')[0] if not pd.isna(row["Pares"]) else "",
             "Importe": row["Importe"] if not pd.isna(row["Importe"]) else ""
@@ -188,7 +189,7 @@ def agrupar_por_pedido(data):
             }
 
         # Agregar detalles del artículo a la lista correspondiente
-        articulo = f"articulo{len(pedidos_dict[pedido_id]['Articulos']) + 1}"
+        # articulo = f"articulo{len(pedidos_dict[pedido_id]['Articulos']) + 1}"
         pedidos_dict[pedido_id]["Articulos"].append({
             articulo: str(row["Articulo "]) if not pd.isna(row["Articulo "]) else "",
             "Color": row["Color"] if not pd.isna(row["Color"]) else "",
