@@ -1,7 +1,8 @@
 src/build
 src/dist
-src/DataBase/*.json
-src/DataBase/__pycache__
-/.env
-/*.json
-src/__pycache__
+/tests
+/env
+*.env
+*.json
+*__pycache__
+*.csv
