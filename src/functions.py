@@ -47,9 +47,6 @@ def checkDbIsEmpty(sheetName = None , db: dict = None) -> bool:
         else:
             raise ValueError(f"Sheet '{sheetName}' not found in dbLocal")
                 
-# def printDb(sheetName):
-#     print(dbLocal[sheetName],'\n')
-
 def saveLocalDb (db: dict = None):
     try:
         db[hs.CLIENTS].to_csv(hs.TEST_NEW_CLIENTS)

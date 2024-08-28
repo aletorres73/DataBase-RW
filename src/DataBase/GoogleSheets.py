@@ -3,6 +3,12 @@ import pandas as pd
 
 class GoogleSheet:
     def __init__(self,file_name, document, **kwargs):
+        """
+            file_name : path of json document authentication for google sheet api
+            document : name of google sheet document into in drive
+            **kwargs : if allSheets gspread will download al files worksheets, other options can be Clientes, Ordenes, Pedidos, Facturación or 
+            Registro de pagos 
+        """
         self.gc = gspread.service_account(filename=file_name)
         self.document = self.gc.open(document)
         self.worksheets = ['Clientes', 'Ordenes', 'Pedidos', 'Facturacion', 'Registro de pagos']
