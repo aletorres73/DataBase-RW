@@ -93,76 +93,29 @@ def updateFirebase(sheetName):
         print("No hay datos para sincronizar.\n")
 
 def agrupar_por_facturacion(data):
-    billing_dict = {}  # Diccionario para agrupar por Pedido Id
+    return agrupar_por_campo(data, "Numero", ["Orden Id", "Fecha", "Marca", "Total", "Tipo Facturacion", "Fecha recepción", "Fecha Pago"], "Articulos", ["Articulo ", "Color", "Pares", "Importe"])
 
-    for row in data:
-        billing_number = row["Numero"]
-        cliente_nombre = getFromDb(hs.CLIENTS ,"Cliente Id", "Razon Social", row["Cliente Id"])
-        type_doc = row["Tipo Facturacion"]
-
-        # Crear un nuevo diccionario para este pedido si aún no existe
-        if billing_number not in billing_dict:
-            billing_dict[billing_number] = {
-                "Numero": str(row["Numero"]).split('.')[0] if not pd.isna(row["Numero"]) else "",
-                "Orden": row["Orden Id"] if not pd.isna(row["Orden Id"]) else "",
-                "Fecha": row["Fecha"] if not pd.isna(row["Fecha"]) else "",
-                "Razon Social": cliente_nombre,
-                "Marca": row["Marca"] if not pd.isna(row["Marca"]) else "",
-                "Total": row["Total"] if not pd.isna(row["Total"]) else "",
-                "Tipo Facturacion": type_doc  if not pd.isna(type_doc) else "",
-                "Fecha recepción": row["Fecha recepción"] if not pd.isna(row["Fecha recepción"]) else "",
-                "Fecha Pago": row["Fecha Pago"] if not pd.isna(row["Fecha Pago"]) else "",
-                "Articulos": []  # Lista para almacenar los detalles de los artículos
-            }
-
-        # Agregar detalles del artículo a la lista correspondiente
-        # articulo = f"articulo{len(billing_dict[billing_number]['Articulos']) + 1}"
-
-        billing_dict[billing_number]["Articulos"].append({
-            "Articulo": str(row["Articulo "]) if not pd.isna(row["Articulo "]) else "",
-            "Color": row["Color"] if not pd.isna(row["Color"]) else "",
-            "Pares": str(row["Pares"]).split('.')[0] if not pd.isna(row["Pares"]) else "",
-            "Importe": row["Importe"] if not pd.isna(row["Importe"]) else ""
-        })
-        
-    # Convertir el diccionario en una lista de diccionarios
-    billing_list = list(billing_dict.values())
-    return billing_list
-
-    
 def agrupar_por_pedido(data):
-    pedidos_dict = {}  # Diccionario para agrupar por Pedido Id
+    return agrupar_por_campo(data, "Pedido Id", ["Orden Id", "Fecha de carga", "Marca", "Plazo de entrega", "Comentarios", "Tipo", "Facturación"], "Articulos", ["Articulo ", "Color", "Entregados", "Pares"])
+
+def agrupar_por_campo(data, id_field, fields, list_field, item_fields):
+    grouped_dict = {}
 
     for row in data:
-        pedido_id = row["Pedido Id"]
-        cliente_nombre = getFromDb(hs.CLIENTS ,"Cliente Id", "Razon Social", row["Cliente Id"])
+        id_value = row[id_field]
+        cliente_nombre = getFromDb(hs.CLIENTS, "Cliente Id", "Razon Social", row["Cliente Id"])
 
-        # Crear un nuevo diccionario para este pedido si aún no existe
-        if pedido_id not in pedidos_dict:
-            pedidos_dict[pedido_id] = {
-                "Pedido Id": str(row["Pedido Id"]).split('.')[0] if not pd.isna(row["Pedido Id"]) else "",
-                "Orden": row["Orden Id"] if not pd.isna(row["Orden Id"]) else "",
-                "Fecha de carga": row["Fecha de carga"] if not pd.isna(row["Fecha de carga"]) else "",
+        if id_value not in grouped_dict:
+            grouped_dict[id_value] = {field: row[field] if not pd.isna(row[field]) else "" for field in fields}
+            grouped_dict[id_value].update({
+                id_field: str(row[id_field]).split('.')[0] if not pd.isna(row[id_field]) else "",
                 "Razon Social": cliente_nombre,
-                "Marca": row["Marca"] if not pd.isna(row["Marca"]) else "",
-                "Plazo de entrega": row["Plazo de entrega"] if not pd.isna(row["Plazo de entrega"]) else "",
-                "Comentarios": row["Comentarios"] if not pd.isna(row["Comentarios"]) else "",
-                "Tipo": row["Tipo"] if not pd.isna(row["Tipo"]) else "",
-                "Facturación": row["Facturación"] if not pd.isna(row["Facturación"]) else "",
-                "Articulos": []  # Lista para almacenar los detalles de los artículos
-            }
+                list_field: []
+            })
 
-        # Agregar detalles del artículo a la lista correspondiente
-        # articulo = f"articulo{len(pedidos_dict[pedido_id]['Articulos']) + 1}"
-        pedidos_dict[pedido_id]["Articulos"].append({
-            "Articulo": str(row["Articulo "]) if not pd.isna(row["Articulo "]) else "",
-            "Color": row["Color"] if not pd.isna(row["Color"]) else "",
-            "Entregados": str(row["Entregados"]).split('.')[0] if not pd.isna(row["Entregados"]) else "",
-            "Pares": str(row["Pares"]).split('.')[0] if not pd.isna(row["Pares"]) else ""
-        })
-    # Convertir el diccionario en una lista de diccionarios
-    lista_pedidos = list(pedidos_dict.values())
-    return lista_pedidos
+        grouped_dict[id_value][list_field].append({field: str(row[field]).split('.')[0] if not pd.isna(row[field]) else "" for field in item_fields})
+
+    return list(grouped_dict.values())
 
 def getFromDb(name, from_field, to_field, value):
     try:
