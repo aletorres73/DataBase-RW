@@ -36,39 +36,58 @@ class GoogleSheet:
     def getDf(self, sheet_name):
         if sheet_name == 'Ordenes':
             sheet = self.sheets[1]
-            values = self.read_data(sheet,"A:W")
-            df = pd.DataFrame(values[1:], columns=values[0])
-            df['Fecha de carga'] = df['Fecha de carga'].replace('', pd.NA)
-            df = df.dropna(subset=['Fecha de carga'])
-            return df
+            if sheet.title == sheet_name:
+                values = self.read_data(sheet,"A:W")
+                df = pd.DataFrame(values[1:], columns=values[0])
+                df['Fecha de carga'] = df['Fecha de carga'].replace('', pd.NA)
+                df = df.dropna(subset=['Fecha de carga'])
+                return df
+            else:
+                self.printError(sheet.title, sheet_name)
 
         elif sheet_name == 'Pedidos':
             sheet = self.sheets[2]
-            values = self.read_data(sheet,"A:M")
-            df = pd.DataFrame(values[1:], columns=values[0])
-            return df
+            if sheet.title == sheet_name:
+                values = self.read_data(sheet,"A:N")
+                df = pd.DataFrame(values[1:], columns=values[0])
+                return df
+            else:
+                self.printError(sheet.title, sheet_name)
 
         elif sheet_name == 'Clientes':
             sheet = self.sheets[0]
-            values = self.read_data(sheet,"A:L")  # Ajusta la columna según la hoja de trabajo
-            df = pd.DataFrame(values[1:], columns=values[0])
-            return df
+            if sheet.title == sheet_name:
+                values = self.read_data(sheet,"A:L")  # Ajusta la columna según la hoja de trabajo
+                df = pd.DataFrame(values[1:], columns=values[0])
+                return df
+            else:
+                self.printError(sheet.title, sheet_name)
 
         elif sheet_name == 'Facturacion':
             sheet = self.sheets[3]
-            values = self.read_data(sheet,"A:M")  # Ajusta la columna según la hoja de trabajo
-            df = pd.DataFrame(values[1:], columns=values[0])
-            return df
+            if sheet.title == sheet_name:
+                values = self.read_data(sheet,"A:M")  # Ajusta la columna según la hoja de trabajo
+                df = pd.DataFrame(values[1:], columns=values[0])
+                return df
+            else:
+                self.printError(sheet.title, sheet_name)
+
 
         elif sheet_name == 'Registro de pagos':
             sheet = self.sheets[4]
-            values = self.read_data(sheet,"A:L")  # Ajusta la columna según la hoja de trabajo
-            df = pd.DataFrame(values[1:], columns=values[0])
-            return df
+            if sheet.title == sheet_name:
+                values = self.read_data(sheet,"A:L")  # Ajusta la columna según la hoja de trabajo
+                df = pd.DataFrame(values[1:], columns=values[0])
+                return df
+            else:
+                self.printError(sheet.title, sheet_name)
 
         else:
             print(f"GS: No hay información en la hoja de trabajo '{sheet_name}'\n")
             return pd.DataFrame()
+    
+    def printError(self, sheet_title: str, sheet: str):
+        print (f"getDf error: title sheet is {sheet_title} but sheet name founded is {sheet}\n")
 
     # def read_data_by_uid(self, uid):
     #     data = self.sheet.get_all_records()

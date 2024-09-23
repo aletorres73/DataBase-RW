@@ -36,16 +36,17 @@ def getDataGs():
         return dbAux
 
     except Exception as e:
-        print (f"Error: {e}")
+        print (f"In Google Sheet Error, getDataGs(): {e}")
 
 def checkDbIsEmpty(sheetName = None , db: dict = None) -> bool: 
-    if sheetName is None:
-        return all(value.empty for value in db.values())
+    if sheetName is None and db is None:
+        return True
     else:
-        if sheetName in db.keys():
+        if not sheetName is None and sheetName in db.keys():
             return db[sheetName].empty
         else:
-            raise ValueError(f"Sheet '{sheetName}' not found in dbLocal")
+            return all(value.empty for value in db.values())
+
                 
 def saveLocalDb (db: dict = None):
     try:
@@ -201,7 +202,7 @@ def getFromDb(name, from_field, to_field, value):
     try:
         if name == hs.CLIENTS:
             db = ld(hs.TEST_NEW_CLIENTS).filterByNaN()
-            return db[db[from_field] == int(value)][to_field]._values[0]
+            return db[db[from_field] == int(float(value))][to_field]._values[0]
     except Exception as e:
         print("Error in getFromDb:" ,e)    
 
