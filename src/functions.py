@@ -67,62 +67,28 @@ def updateLocalDb(sheetName, df : pd.DataFrame):
         df.to_csv(hs.TEST_OLD_BILLING)
 
 def updateFirebase(sheetName):
+    def syncData(old_data, new_data, collection_name, group_func, id_field):
+        to_update = ld.compareDataFrames(new_data, old_data)
+        if len(to_update) > 0:
+            list_old = group_func(ld.getDictionaryListFromDf(old_data))
+            list_new = group_func(to_update)
+            joined_data = ld.joinList(list_old, list_new, id_field)
+            for item in joined_data:
+                id = item[id_field]
+                print(f"{id_field}: {id}")
+                print(item, '\n')
+                firestore.addDocumentInCollection(collection_name, str(id), item)
+            updateLocalDb(sheetName, new_data)
+            print(f"Sincronización de {collection_name} finalizada.")
+        else:
+            print(f"Sin datos en {collection_name} para actualizar.\n")
+
     if sheetName == hs.ORDERS:
-        old_df = ld(hs.TEST_OLD_ORDERS).filterByNaN()
-        new_df = ld(hs.TEST_NEW_ORDERS).filterByNaN()
-        to_update = ld.compareDataFrames(new_df, old_df)
-
-        if (len(to_update)>0):
-            for i in to_update:
-                print(i,'\n')
-                firestore.addDocumentInCollection('Orders', i['N° '], i)
-            updateLocalDb(sheetName,new_df)
-            print("Sincronización de pedidos finalizada.")
-        else:
-            print("Sin datos en ordenes para actualizar.\n")
-
+        syncData(ld(hs.TEST_OLD_ORDERS).filterByNaN(), ld(hs.TEST_NEW_ORDERS).filterByNaN(), 'Orders', lambda x: x, 'N° ')
     elif sheetName == hs.BUY_ORDERS:
-        old_df = ld(hs.TEST_OLD_BUY_ORDERS).filterByNaN()
-        new_df = ld(hs.TEST_NEW_BUY_ORDERS).filterByNaN()
-        to_update = ld.compareDataFrames(new_df, old_df)
-        list_old_data = ld.getDictionaryListFromDf(old_df)
-
-        if (len(to_update)>0): 
-            list_old = agrupar_por_pedido(list_old_data)
-            list_new = agrupar_por_pedido(to_update)
-            joined_data = ld.joinList(list_old, list_new, 'Pedido Id')
-
-            for buyOrder in joined_data:
-                id = buyOrder['Pedido Id']
-                print(f"Pedido Id: {id}")
-                print(buyOrder,'\n')
-                firestore.addDocumentInCollection('buyOrders',str(id), buyOrder)
-            updateLocalDb(sheetName,new_df)
-            print("Sincronización de pedidos finalizada.")
-        else:
-            print("Sin datos en pedidos para actualizar.\n")
-
+        syncData(ld(hs.TEST_OLD_BUY_ORDERS).filterByNaN(), ld(hs.TEST_NEW_BUY_ORDERS).filterByNaN(), 'buyOrders', agrupar_por_pedido, 'Pedido Id')
     elif sheetName == hs.BILLING:
-        old_df = ld(hs.TEST_OLD_BILLING).filterByNaN()
-        new_df = ld(hs.TEST_NEW_BILLING).filterByNaN()
-        to_update = ld.compareDataFrames(new_df, old_df)
-        list_old_data = ld.getDictionaryListFromDf(old_df)
-        
-        if (len(to_update)>0): 
-            list_old = agrupar_por_facturacion(list_old_data)
-            list_new = agrupar_por_facturacion(to_update)
-            joined_data = ld.joinList(list_old, list_new, 'Numero')
-        
-            for billing in joined_data:
-                id = billing['Numero']
-                print(f"Número: {id}")
-                print(billing,'\n')
-                firestore.addDocumentInCollection('billings',str(id), billing)
-            updateLocalDb(sheetName,new_df)
-            print("Sincronización de facturación finalizada.")
-        else:
-            print("Sin datos en facturazión para actualizar.\n")
-        
+        syncData(ld(hs.TEST_OLD_BILLING).filterByNaN(), ld(hs.TEST_NEW_BILLING).filterByNaN(), 'billings', agrupar_por_facturacion, 'Numero')
     else:
         print("No hay datos para sincronizar.\n")
 
