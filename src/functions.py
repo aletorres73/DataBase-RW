@@ -33,18 +33,30 @@ def saveLocalDb(db=None):
             if name == hs.clients:
                 db[name].to_csv(hs.test_new_clients)
             elif name == hs.orders:
-                db[name].to_csv(hs.test_new_clients)
+                db[name].to_csv(hs.test_new_orders)
             elif name == hs.buy_orders:
-                db[name].to_csv(hs.test_new_clients)
+                db[name].to_csv(hs.test_new_buy_orders)
             elif name == hs.billing:
-                db[name].to_csv(hs.test_new_clients)
+                db[name].to_csv(hs.test_new_billing)
             elif name == hs.payments:
-                db[name].to_csv(hs.test_new_clients)
+                db[name].to_csv(hs.test_new_payments)
     except Exception as e:
         print(f"In saveLocalDb: {e}")
 
 def updateLocalDb(sheetName, df):
-    [df.to_csv(name) for name in nameSheets if name == sheetName]
+    try:
+        if sheetName == hs.clients:
+            df.to_csv(hs.test_old_clients)
+        elif sheetName == hs.orders:
+            df.to_csv(hs.test_old_orders)
+        elif sheetName == hs.buy_orders:
+            df.to_csv(hs.test_old_buy_orders)
+        elif sheetName == hs.billing:
+            df.to_csv(hs.test_old_billing)
+        elif sheetName == hs.payments:
+            df.to_csv(hs.test_old_payments)
+    except Exception as e:
+        print(f"In updateLocalDb: {e}")
 
 def updateFirebase(sheetName):
     def syncData(old_data, new_data, collection_name, group_func, id_field):
