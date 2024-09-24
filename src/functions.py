@@ -2,20 +2,22 @@ from DataBase.LocalDataBase import LocalDataBase as ld
 from DataBase.GoogleSheets import GoogleSheet as gs
 from DataBase.firebase import firebase as fb
 import pandas as pd
-import headers as hs
+from headers import Config
 
-firestore = fb(hs.PATH_AUTH_FIREBASE)
-dataBaseList = [hs.R_CLIENTS, hs.R_ORDERS, hs.R_BUY_ORDERS]
-nameSheets = [hs.CLIENTS, hs.ORDERS, hs.BUY_ORDERS, hs.BILLING, hs.PAYMENTS]
+hs = Config()
+firestore = fb(hs.path_auth_firebase)
+dataBaseList = [hs.r_clients, hs.r_orders, hs.r_buy_orders]
+nameSheets = [hs.clients, hs.orders, hs.buy_orders, hs.billing, hs.payments]
+nameDb = [hs.test_old_clients, hs.test_old_buy_orders, hs.test_old_billing, hs.test_old_payments]
 
 def init():
-    db = {name: ld(getattr(hs, f'TEST_OLD_{name}')).filterByNaN() for name in nameSheets}
+    db = {name: ld(name).filterByNaN() for name in nameDb}
     return db
 
 def getDataGs():
     try:
         print('Descargando...\n')
-        sheets = gs(hs.JSON_FILE, hs.DOCUMENT, sheet='allSheets').getAllSheets()
+        sheets = gs(hs.json_file, hs.document, sheet='allSheets').getAllSheets()
         return {nameSheets[i]: sheets[i] for i in range(len(nameSheets))}
     except Exception as e:
         print(f"In Google Sheet Error, getDataGs(): {e}")
@@ -27,13 +29,22 @@ def checkDbIsEmpty(sheetName=None, db=None) -> bool:
 
 def saveLocalDb(db=None):
     try:
-        for name in nameSheets:
-            db[name].to_csv(getattr(hs, f'TEST_NEW_{name}'))
+        for name in db.keys():
+            if name == hs.clients:
+                db[name].to_csv(hs.test_new_clients)
+            elif name == hs.orders:
+                db[name].to_csv(hs.test_new_clients)
+            elif name == hs.buy_orders:
+                db[name].to_csv(hs.test_new_clients)
+            elif name == hs.billing:
+                db[name].to_csv(hs.test_new_clients)
+            elif name == hs.payments:
+                db[name].to_csv(hs.test_new_clients)
     except Exception as e:
         print(f"In saveLocalDb: {e}")
 
 def updateLocalDb(sheetName, df):
-    df.to_csv(getattr(hs, f'TEST_OLD_{sheetName}'))
+    [df.to_csv(name) for name in nameSheets if name == sheetName]
 
 def updateFirebase(sheetName):
     def syncData(old_data, new_data, collection_name, group_func, id_field):
@@ -52,12 +63,12 @@ def updateFirebase(sheetName):
         else:
             print(f"Sin datos en {collection_name} para actualizar.\n")
 
-    if sheetName == hs.ORDERS:
-        syncData(ld(hs.TEST_OLD_ORDERS).filterByNaN(), ld(hs.TEST_NEW_ORDERS).filterByNaN(), 'Orders', lambda x: x, 'N° ')
-    elif sheetName == hs.BUY_ORDERS:
-        syncData(ld(hs.TEST_OLD_BUY_ORDERS).filterByNaN(), ld(hs.TEST_NEW_BUY_ORDERS).filterByNaN(), 'buyOrders', agrupar_por_pedido, 'Pedido Id')
-    elif sheetName == hs.BILLING:
-        syncData(ld(hs.TEST_OLD_BILLING).filterByNaN(), ld(hs.TEST_NEW_BILLING).filterByNaN(), 'billings', agrupar_por_facturacion, 'Numero')
+    if sheetName == hs.orders:
+        syncData(ld(hs.test_old_orders).filterByNaN(), ld(hs.test_new_orders).filterByNaN(), 'Orders', lambda x: x, 'N° ')
+    elif sheetName == hs.buy_orders:
+        syncData(ld(hs.test_old_buy_orders).filterByNaN(), ld(hs.test_new_buy_orders).filterByNaN(), 'buyOrders', agrupar_por_pedido, 'Pedido Id')
+    elif sheetName == hs.billing:
+        syncData(ld(hs.test_old_billing).filterByNaN(), ld(hs.test_new_billing).filterByNaN(), 'billings', agrupar_por_facturacion, 'Numero')
     else:
         print("No hay datos para sincronizar.\n")
 
@@ -72,7 +83,7 @@ def agrupar_por_campo(data, id_field, fields, list_field, item_fields):
 
     for row in data:
         id_value = row[id_field]
-        cliente_nombre = getFromDb(hs.CLIENTS, "Cliente Id", "Razon Social", row["Cliente Id"])
+        cliente_nombre = getFromDb(hs.clients, "Cliente Id", "Razon Social", row["Cliente Id"])
 
         if id_value not in grouped_dict:
             grouped_dict[id_value] = {field: row[field] if not pd.isna(row[field]) else "" for field in fields}
@@ -88,8 +99,8 @@ def agrupar_por_campo(data, id_field, fields, list_field, item_fields):
 
 def getFromDb(name, from_field, to_field, value):
     try:
-        if name == hs.CLIENTS:
-            db = ld(hs.TEST_NEW_CLIENTS).filterByNaN()
+        if name == hs.clients:
+            db = ld(hs.test_new_clients).filterByNaN()
             return db[db[from_field] == int(float(value))][to_field]._values[0]
     except Exception as e:
         print("Error in getFromDb:", e)

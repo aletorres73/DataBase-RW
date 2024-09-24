@@ -1,11 +1,12 @@
 import functions as fun
-import headers as hd
+from headers import Config
 from dotenv import load_dotenv
 from os import _exit, system
 
 # load_dotenv()   
 
-db = dict()                
+db = dict()               
+hd = Config()
 
 print("\nIniciando...")
 db = fun.init()
@@ -19,12 +20,12 @@ while True:
         "Salir : Opción 5\n")
 
     if option == '1':
-        if(fun.checkDbIsEmpty(hd.ORDERS, db)):
+        if(fun.checkDbIsEmpty(hd.orders, db)):
             db = fun.getDataGs()
             fun.saveLocalDb(db)
-            print(db[hd.ORDERS],'\n')
+            print(db[hd.orders],'\n')
         else:
-            print(db[hd.ORDERS],'\n')
+            print(db[hd.orders],'\n')
 
     elif option == '2':
         db = fun.getDataGs()
@@ -43,15 +44,15 @@ while True:
                     "Presione q para volver.\n")
         if option == '1':
             print("Sincronizando datos de ordenes en firestore...")
-            fun.updateFirebase(hd.ORDERS)
+            fun.updateFirebase(hd.orders)
 
         elif option == '2':
             print("Sincronizando datos de pedidos en firestore...")
-            fun.updateFirebase(hd.BUY_ORDERS)
+            fun.updateFirebase(hd.buy_orders)
         
         elif option == '3':
             print("Sincronizando datos de facturación en firestore...\n")
-            fun.updateFirebase(hd.BILLING)
+            fun.updateFirebase(hd.billing)
 
         elif option == 'q':
             continue
