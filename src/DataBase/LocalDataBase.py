@@ -87,19 +87,15 @@ class LocalDataBase:
 
     def isEmpty(self):
         return self.dataFrame.empty
-    
+
     def compareDataFrames(newDf: pd.DataFrame, oldDf: pd.DataFrame) -> list:
-        def check_instance():
-            for key,value in _newRow.items():
-                            if isinstance(value, (int, float, bool)):
-                                _newRow[key] = str(value) if str(value)!='nan' else ''
         data = list()
         if not newDf.empty and not oldDf.empty:
             if (len(newDf) == len(oldDf)):
                 for i in range(len(newDf)):
                     if not newDf.loc[i].equals(oldDf.loc[i]):
                         _newRow = newDf.iloc[i].to_dict()
-                        check_instance()
+                        _newRow = check_instance(_newRow)
                         data.append(_newRow)          
                 return data
             
@@ -108,19 +104,19 @@ class LocalDataBase:
                 for i in range(len(oldDf)):
                         if not newDf.loc[i].equals(oldDf.loc[i]):
                             _newRow = newDf.iloc[i].to_dict()
-                            check_instance()  
+                            _newRow = check_instance(_newRow)  
                             data.append(_newRow)  
 
                 for j in range(len(oldDf), sizeNewdf):
                     _newRow = newDf.iloc[j].to_dict()
-                    check_instance()
+                    _newRow = check_instance(_newRow) 
                     data.append(_newRow)
                 return data
         return data
     
     def getDictionaryListFromDf(df :pd.DataFrame) -> list:
         if (len(df)>0):
-            listDict = [df.iloc[i].to_dict() for i in range(len(df))]
+            listDict = [check_instance(df.iloc[i].to_dict()) for i in range(len(df))]
             return listDict
         else:
             return []
@@ -163,3 +159,9 @@ class LocalDataBase:
         result_list = list(result_dict.values())
 
         return result_list
+
+def check_instance(_newRow: dict):
+    for key,value in _newRow.items():
+                    if isinstance(value, (int, float, bool)):
+                        _newRow[key] = str(value) if str(value)!='nan' else ''
+    return _newRow
