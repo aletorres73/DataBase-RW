@@ -61,7 +61,8 @@ def updateLocalDb(sheetName, df):
 def updateFirebase(sheetName):
     def syncData(old_data, new_data, collection_name, group_func, id_field):
         to_update = ld.compareDataFrames(new_data, old_data)
-        if len(to_update) > 0:
+        option = input("Sincronizar base de datos completa? y/n:\n")
+        if len(to_update) and (option == "n") > 0:
             list_old = group_func(ld.getDictionaryListFromDf(old_data))
             list_new = group_func(to_update)
             joined_data = ld.joinList(list_old, list_new, id_field)
@@ -72,6 +73,13 @@ def updateFirebase(sheetName):
                 firestore.addDocumentInCollection(collection_name, str(id), item)
             updateLocalDb(sheetName, new_data)
             print(f"Sincronización de {collection_name} finalizada.")
+        elif(option == "y"):
+            list_new = group_func(ld.getDictionaryListFromDf(new_data))
+            for item in list_new:
+                id = item[id_field]
+                print(f"{id_field}: {id}")
+                print(item, '\n')
+                firestore.addDocumentInCollection(collection_name, str(id), item)
         else:
             print(f"Sin datos en {collection_name} para actualizar.\n")
 
@@ -85,10 +93,10 @@ def updateFirebase(sheetName):
         print("No hay datos para sincronizar.\n")
 
 def agrupar_por_facturacion(data):
-    return agrupar_por_campo(data, "Numero", ["Orden Id", "Fecha", "Marca", "Total", "Tipo Facturacion", "Fecha recepción", "Fecha Pago"], "Articulos", ["Articulo ", "Color", "Pares", "Importe"])
+    return agrupar_por_campo(data, "Numero", ["Orden", "Fecha", "Marca", "Total", "Tipo Facturacion", "Fecha recepción", "Fecha Pago"], "Articulos", ["Articulo", "Color", "Pares", "Importe"])
 
 def agrupar_por_pedido(data):
-    return agrupar_por_campo(data, "Pedido Id", ["Orden Id", "Fecha de carga", "Marca", "Plazo de entrega", "Comentarios", "Tipo", "Facturación"], "Articulos", ["Articulo ", "Color", "Entregados", "Pares"])
+    return agrupar_por_campo(data, "Pedido Id", ["Orden Id", "Fecha de carga", "Marca", "Plazo de entrega", "Comentarios", "Tipo", "Facturación"], "Articulos", ["Articulo", "Color", "Entregados", "Pares"])
 
 def agrupar_por_campo(data, id_field, fields, list_field, item_fields):
     grouped_dict = {}
