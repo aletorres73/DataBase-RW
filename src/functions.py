@@ -6,7 +6,7 @@ from headers import Config
 
 hs = Config()
 firestore = fb(hs.path_auth_firebase)
-dataBaseList = [hs.r_clients, hs.r_orders, hs.r_buy_orders]
+dataBaseList = [hs.r_clients, hs.r_orders, hs.r_buy_orders, hs.r_payments]
 nameSheets = [hs.clients, hs.orders, hs.buy_orders, hs.billing, hs.payments]
 nameDb = [hs.test_old_clients, hs.test_old_buy_orders, hs.test_old_billing, hs.test_old_payments]
 
@@ -89,6 +89,8 @@ def updateFirebase(sheetName):
         syncData(ld(hs.test_old_buy_orders).filterByNaN(), ld(hs.test_new_buy_orders).filterByNaN(), 'buyOrders', agrupar_por_pedido, 'Pedido Id')
     elif sheetName == hs.billing:
         syncData(ld(hs.test_old_billing).filterByNaN(), ld(hs.test_new_billing).filterByNaN(), 'billings', agrupar_por_facturacion, 'Numero')
+    elif sheetName == hs.payments:
+        syncData(ld(hs.test_old_payments).filterByNaN(),ld(hs.test_new_payments).filterByNaN(),'paymentRegister',agrupar_por_pagos,'Pago Id')
     else:
         print("No hay datos para sincronizar.\n")
 
@@ -97,6 +99,34 @@ def agrupar_por_facturacion(data):
 
 def agrupar_por_pedido(data):
     return agrupar_por_campo(data, "Pedido Id", ["Orden Id", "Fecha de carga", "Marca", "Plazo de entrega", "Comentarios", "Tipo", "Facturación"], "Articulos", ["Articulo", "Color", "Entregados", "Pares"])
+
+def agrupar_por_pagos(data):
+    grouped_dict = {}
+    id_field = "Pago Id"
+    
+    for row in data:
+        id_value = row[id_field]
+        client_id = row.get("Cliente ID", "")
+        if client_id:
+            cliente_nombre = getFromDb(hs.clients, "Cliente Id", "Razon Social", client_id)
+        else:
+            cliente_nombre = row["Razón social"]
+
+        if id_value not in grouped_dict:
+            grouped_dict[id_value] = {
+                "Client ID" : client_id.split('.')[0] ,
+                "Fecha": row["Fecha"],
+                "Marca": row["Marca"],
+                "Pago Id": int(row["Pago Id"]),
+                "Razón Social": cliente_nombre,
+                "Remito": row["Remito"],
+                "Tipo": row["Tipo"],
+                "Monto pagado": float(row["Monto pagado"].split('$')[1].replace(",", ""))
+            }
+        else:
+            grouped_dict[id_value]["Monto pagado"] += float(row["Monto pagado"].split('$')[1].replace(",", ""))
+            
+    return list(grouped_dict.values())
 
 def agrupar_por_campo(data, id_field, fields, list_field, item_fields):
     grouped_dict = {}
@@ -110,6 +140,7 @@ def agrupar_por_campo(data, id_field, fields, list_field, item_fields):
             grouped_dict[id_value].update({
                 id_field: str(row[id_field]).split('.')[0] if not pd.isna(row[id_field]) else "",
                 "Razon Social": cliente_nombre,
+                "Cliente id": row["Cliente Id"],
                 list_field: []
             })
 
