@@ -76,7 +76,7 @@ class GoogleSheet:
         elif sheet_name == 'Registro de pagos':
             sheet = self.sheets[4]
             if sheet.title == sheet_name:
-                values = self.read_data(sheet,"A:L")  # Ajusta la columna según la hoja de trabajo
+                values = self.read_data(sheet,"A:H")  # Ajusta la columna según la hoja de trabajo
                 df = pd.DataFrame(values[1:], columns=values[0])
                 return df
             else:

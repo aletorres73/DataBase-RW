@@ -17,7 +17,7 @@ class firebase():
         try:
             documentId = document.split('.')[0]
             if documentId != "nan":
-                self.db.collection(collection).document(documentId).set(dict(data))
+                self.db.collection(collection).document(documentId).set(dict(data), merge=True)
         except Exception as e:
             print("In firebaase addDocumentInCollection: ",e)
 
