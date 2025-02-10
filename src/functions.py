@@ -80,6 +80,8 @@ def updateFirebase(sheetName):
                 print(f"{id_field}: {id}")
                 print(item, '\n')
                 firestore.addDocumentInCollection(collection_name, str(id), item)
+            updateLocalDb(sheetName, new_data)
+            print(f"Sincronización de {collection_name} finalizada.")
         else:
             print(f"Sin datos en {collection_name} para actualizar.\n")
 
