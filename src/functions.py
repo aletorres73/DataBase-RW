@@ -93,6 +93,8 @@ def updateFirebase(sheetName):
         syncData(ld(hs.test_old_billing).filterByNaN(), ld(hs.test_new_billing).filterByNaN(), 'billings', agrupar_por_facturacion, 'Numero')
     elif sheetName == hs.payments:
         syncData(ld(hs.test_old_payments).filterByNaN(),ld(hs.test_new_payments).filterByNaN(),'paymentRegister',agrupar_por_pagos,'Pago Id')
+    elif sheetName == hs.clients:
+        syncData(ld(hs.test_old_clients).filterByNaN(),ld(hs.test_new_clients).filterByNaN(),'clients',lambda x: x, 'Cliente Id')
     else:
         print("No hay datos para sincronizar.\n")
 

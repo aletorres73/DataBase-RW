@@ -42,6 +42,7 @@ while True:
                     "Ingrese 2 para sincronizar pedidos.\n"
                     "Ingrese 3 para sincronizar la facturación.\n"
                     "Ingrese 4 para sincronizar registro de pagos.\n"
+                    "Ingrese 5 para sincronizar registro de clientes.\n"
                     "Presione q para volver.\n")
         if option == '1':
             print("Sincronizando datos de ordenes en firestore...")
@@ -58,6 +59,10 @@ while True:
         elif option == '4':
             print("Sincronizando datos de pagos en firestore...\n")
             fun.updateFirebase(hd.payments)
+
+        elif option == '5':
+            print("Sincronizando datos de clientes en firestore...\n")
+            fun.updateFirebase(hd.clients)
 
         elif option == 'q':
             continue
