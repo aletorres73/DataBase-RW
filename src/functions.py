@@ -99,7 +99,13 @@ def updateFirebase(sheetName):
         print("No hay datos para sincronizar.\n")
 
 def agrupar_por_facturacion(data):
-    return agrupar_por_campo(data, "Numero", ["Orden", "Fecha", "Marca", "Total", "Tipo Facturacion", "Fecha recepción", "Fecha Pago"], "Articulos", ["Articulo", "Color", "Pares", "Importe"])
+    return agrupar_por_campo(
+        data,
+        "Numero",
+        ["Orden", "Fecha", "Marca", "Total", "Tipo Facturacion", "Fecha recepción", "Fecha Pago","Pagado","Saldo"],
+        "Articulos",
+        ["Articulo", "Color", "Pares", "Importe"]
+    )
 
 def agrupar_por_pedido(data):
     return agrupar_por_campo(data, "Pedido Id", ["Orden Id", "Fecha de carga", "Marca", "Plazo de entrega", "Comentarios", "Tipo", "Facturación"], "Articulos", ["Articulo", "Color", "Entregados", "Pares"])
