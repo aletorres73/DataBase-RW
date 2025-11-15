@@ -102,7 +102,7 @@ def agrupar_por_facturacion(data):
     return agrupar_por_campo(
         data,
         "Numero",
-        ["Orden", "Fecha", "Marca", "Total", "Tipo Facturacion", "Fecha recepción", "Fecha Pago","Pagado","Saldo"],
+        ["Orden", "Fecha", "Marca", "Total", "Tipo Facturacion", "Fecha recepción", "Fecha Pago","Pagado", "Saldo", "Estado"],
         "Articulos",
         ["Articulo", "Color", "Pares", "Importe"]
     )
