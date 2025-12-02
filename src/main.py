@@ -30,7 +30,7 @@ while True:
     elif option == '2':
         db = fun.getDataGs()
         if fun.checkDbIsEmpty(db= db):
-            print("No hay datos provenientes de google sheets...")
+            print("No hay cambios provenientes de google sheets...")
         else:
             print("Creando una copia local de los datos...")
             fun.saveLocalDb(db)
@@ -68,10 +68,12 @@ while True:
             continue
                 
     elif option == '4':
-        # fun.consolidateInfoClient(dbLocal)
-        # print('\n')
-        # fun.showInfoClient()
-        print("Funcionalidad en desarrollo...\n")    
+        try:
+            print(db[hd.billing])
+            fun.consolidateInfoClient(db[hd.billing])
+        except:
+            print(db[hd.test_old_billing])
+            fun.consolidateInfoClient(db.get(hd.test_old_billing))
 
     elif( option == '5'):
         print("Cerrando programa...\n")

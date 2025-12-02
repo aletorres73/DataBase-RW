@@ -70,20 +70,33 @@ class LocalDataBase:
             keys = list(finalResult.keys()) 
         return keys,finalResult
     
-    def clientInfoConsolidateForCsv(dataFrame: pd.DataFrame):
-        ordersByClient = {}
-        for _, row in dataFrame.iterrows():
-            clientName = row['Razón Social'] 
-            if clientName not in ordersByClient:
-                ordersByClient[clientName] = pd.DataFrame(columns=dataFrame.columns)
+    def clientInfoConsolidateForCsv(dataFrame: pd.DataFrame, client_id: int) -> dict:
+        estados_excluir = {"Cobrado", "Cancelado", "Devuelta", "Cerrado"}
 
-            fila_df = pd.DataFrame([row])
-            if not fila_df.empty and fila_df.notnull().any().any():
-                ordersByClient[clientName] = pd.concat([ordersByClient[clientName], fila_df], ignore_index=True)
+        # Filtrado inicial
+        df_cliente = dataFrame[
+            (dataFrame["Cliente Id"] == client_id) &
+            (~dataFrame["Estado"].isin(estados_excluir))
+        ]
 
-        finalResult = {clientName: datos.reset_index(drop=True) for clientName, datos in ordersByClient.items()}
+        if df_cliente.empty:
+            return {}
 
-        return list(finalResult.keys()),dict(finalResult)
+        # Columnas que querés conservar
+        columnas_finales = ["Numero", "Fecha", "Total", "Pagado", "Saldo"]
+
+        resultado = {}
+
+        for marca, grupo in df_cliente.groupby("Marca"):
+            # Nos quedamos solo con las columnas seleccionadas
+            df_limpio = grupo[columnas_finales].reset_index(drop=True)
+
+            # QUITAR FILAS DUPLICADAS POR NUMERO
+            df_limpio = df_limpio.drop_duplicates(subset="Numero")
+            
+            resultado[marca] = df_limpio
+
+        return resultado
 
     def isEmpty(self):
         return self.dataFrame.empty
