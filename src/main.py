@@ -17,7 +17,9 @@ while True:
         "Obtener repositorio de Google Sheets: opción 2\n"
         "Sincronizar la base de datos en la nube de Firestore: opción 3\n"
         "Ver información por cliente: opción 4\n"
-        "Salir : Opción 5\n")
+        "Ingrese 5 para ver reporte de comisiones (IBA)\n"
+
+        "Salir : Opción q\n")
 
     if option == '1':
         if(fun.checkDbIsEmpty(hd.orders, db)):
@@ -74,8 +76,14 @@ while True:
         except:
             print(db[hd.test_old_billing])
             fun.consolidateInfoClient(db.get(hd.test_old_billing))
+    
+    elif option == '5':
+        try:
+            fun.generar_reporte_consolidado_pagos(db[hd.payments])
+        except:
+            fun.generar_reporte_consolidado_pagos(db.get(hd.test_old_payments))
 
-    elif( option == '5'):
+    elif( option == 'q'):
         print("Cerrando programa...\n")
         _exit(0)
         
