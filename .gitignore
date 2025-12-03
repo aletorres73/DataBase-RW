@@ -2,6 +2,7 @@ src/build
 src/dist
 /tests
 /env
+/.github
 *.env
 *.json
 *__pycache__
