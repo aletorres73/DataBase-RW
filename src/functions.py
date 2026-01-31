@@ -679,3 +679,46 @@ def export_consolidated_payments_to_excel(result_dict, filename=None):
     wb.save(filename)
     print(f"✅ Reporte exportado como: {filename}")
     return filename
+
+def syncAuxFunctions():
+    print("Sincronización de timestamp en billings..\n")
+    result = input("continuar? S/n: ")
+
+    if result.lower() != 's':
+        return
+    else:
+        try:
+            billings = firestore.getAllDocumentsInCollection('billings')
+            for billing in billings.values():
+                numero = billing.get("Numero", "")
+                fecha = billing.get("Fecha", "")
+                print(f"Actualizando billing Numero: {numero} con Fecha: {fecha}")
+                timestamp = getTimestampFromDateString(fecha)
+                print(f"Timestamp obtenido: {timestamp}")
+                if timestamp:
+                    billing["Timestamp"] = timestamp
+                    firestore.addDocumentInCollection('billings', str(numero), billing)
+
+            print("Sincronización finalizada.\n")
+        except Exception as e:
+            print(f"Error en syncAuxFunctions: {e}")
+
+def getTimestampFromDateString(date_str):
+    formats = [
+        "%d/%m/%Y",
+        "%Y-%m-%d",
+        "%m/%d/%Y",
+        "%d-%m-%Y",
+        "%Y/%m/%d"
+    ]   
+
+    for fmt in formats:
+        try:
+            dt = datetime.datetime.strptime(date_str, fmt)
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+            return int(dt.timestamp() * 1000)
+        except ValueError:
+            pass
+
+    print(f"No se pudo parsear la fecha: {date_str}")
+    return None

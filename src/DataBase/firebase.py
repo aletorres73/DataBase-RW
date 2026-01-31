@@ -23,3 +23,14 @@ class firebase():
 
     def delleteDocumentInCollection(self, collection:str | None="", document :str | None="" ):
         self.db.collection(collection).document(document).delete()
+
+    def getAllDocumentsInCollection(self, collection: str):
+        try:
+            docs = self.db.collection(collection).stream()
+            data = dict()
+            for doc in docs:
+                data[doc.id] = doc.to_dict()
+            return data
+        except Exception as e:
+            print("In firebase getCollectionData: ",e)
+            return dict()
