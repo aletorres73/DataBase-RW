@@ -21,6 +21,12 @@ class firebase():
         except Exception as e:
             print("In firebaase addDocumentInCollection: ",e)
 
+    def updateDocumentInCollection(self, collection:str | None="", document :str | None="", data=dict() ):
+        try:
+            self.db.collection(collection).document(document).update(data)
+        except Exception as e:
+            print("In firebase updateDocumentInCollection: ",e)
+
     def delleteDocumentInCollection(self, collection:str | None="", document :str | None="" ):
         self.db.collection(collection).document(document).delete()
 

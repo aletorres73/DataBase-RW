@@ -686,22 +686,46 @@ def syncAuxFunctions():
 
     if result.lower() != 's':
         return
-    else:
-        try:
-            billings = firestore.getAllDocumentsInCollection('billings')
-            for billing in billings.values():
-                numero = billing.get("Numero", "")
-                fecha = billing.get("Fecha", "")
-                print(f"Actualizando billing Numero: {numero} con Fecha: {fecha}")
-                timestamp = getTimestampFromDateString(fecha)
-                print(f"Timestamp obtenido: {timestamp}")
-                if timestamp:
-                    billing["Timestamp"] = timestamp
-                    firestore.addDocumentInCollection('billings', str(numero), billing)
 
-            print("Sincronización finalizada.\n")
-        except Exception as e:
-            print(f"Error en syncAuxFunctions: {e}")
+    try:
+        billings = firestore.getAllDocumentsInCollection('billings')
+
+        for billing in billings.values():
+            timestamp_actual = billing.get("Timestamp")
+
+            # si ya existe y es un número válido, no tocar
+            if isinstance(timestamp_actual, (int, float)) and timestamp_actual > 0:
+                continue
+
+            numero = billing.get("Numero")
+            fecha = billing.get("Fecha")
+
+            if not numero or not fecha:
+                print("Billing inválido, se omite:", billing)
+                continue
+
+            print(f"Actualizando billing Numero: {numero} con Fecha: {fecha}")
+
+            timestamp = getTimestampFromDateString(fecha)
+
+            if not isinstance(timestamp, (int, float)):
+                print(f"Timestamp inválido para Numero {numero}: {timestamp}")
+                continue
+
+            print(f"Timestamp obtenido: {timestamp}")
+
+            # actualización parcial, no overwrite total
+            firestore.updateDocumentInCollection(
+                'billings',
+                str(numero),
+                {"Timestamp": timestamp}
+            )
+
+        print("Sincronización finalizada.\n")
+
+    except Exception as e:
+        print(f"Error en syncAuxFunctions: {e}")
+
 
 def getTimestampFromDateString(date_str):
     formats = [
