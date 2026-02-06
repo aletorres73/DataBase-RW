@@ -74,12 +74,13 @@ class LocalDataBase:
         return keys,finalResult
     
     def clientInfoConsolidateForCsv(dataFrame: pd.DataFrame, client_id: int) -> dict:
-        estados_excluir = {"Cobrado", "Cancelado", "Devuelta", "Cerrado"}
+        # estados_excluir = {"Cobrado", "Cancelado", "Devuelta", "Cerrado"}
 
         # Filtrado inicial
         df_cliente = dataFrame[
-            (dataFrame["Cliente Id"] == client_id) &
-            (~dataFrame["Estado"].isin(estados_excluir))
+            (dataFrame["Cliente Id"] == client_id) & (dataFrame["Saldo"] != "$0.00")
+            # &
+            # (~dataFrame["Estado"].isin(estados_excluir))
         ]
 
         if df_cliente.empty:
