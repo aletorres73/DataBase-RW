@@ -155,7 +155,7 @@ def agrupar_por_campo(data, id_field, fields, list_field, item_fields, date_fiel
         
         if field in date_fields:
             try:
-                fecha = pd.to_datetime(value, errors="coerce")
+                fecha = pd.to_datetime(value, errors="coerce", dayfirst = True)
                 if pd.isna(fecha):
                     return ""
                 return fecha.strftime("%d/%m/%Y")
