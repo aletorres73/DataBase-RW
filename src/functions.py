@@ -107,9 +107,11 @@ def agrupar_por_facturacion(data):
     return agrupar_por_campo(
         data,
         "Numero",
-        ["Orden", "Fecha", "Marca", "Total", "Tipo Facturacion", "Fecha recepción", "Fecha Pago","Pagado", "Saldo", "Estado"],
+        ["Orden", "Fecha", "Marca", "Total", "Tipo Facturacion", 
+         "Fecha recepción", "Fecha Pago","Pagado", "Saldo", "Estado"],
         "Articulos",
-        ["Articulo", "Color", "Pares", "Importe"]
+        ["Articulo", "Color", "Pares", "Importe"],
+        date_fields=["Fecha", "Fecha recepción", "Fecha Pago"]
     )
 
 def agrupar_por_pedido(data):
@@ -143,23 +145,47 @@ def agrupar_por_pagos(data):
             
     return list(grouped_dict.values())
 
-def agrupar_por_campo(data, id_field, fields, list_field, item_fields):
+def agrupar_por_campo(data, id_field, fields, list_field, item_fields, date_fields=None):
     grouped_dict = {}
+    date_fields = date_fields or []
+
+    def format_value(field, value):
+        if pd.isna(value):
+            return ""
+        
+        if field in date_fields:
+            try:
+                fecha = pd.to_datetime(value, errors="coerce")
+                if pd.isna(fecha):
+                    return ""
+                return fecha.strftime("%d/%m/%Y")
+            except Exception:
+                return ""
+        
+        # comportamiento original para otros campos
+        return str(value).split('.')[0]
 
     for row in data:
         id_value = row[id_field]
         cliente_nombre = getFromDb(hs.clients, "Cliente Id", "Razon Social", row["Cliente Id"])
 
         if id_value not in grouped_dict:
-            grouped_dict[id_value] = {field: row[field] if not pd.isna(row[field]) else "" for field in fields}
+            grouped_dict[id_value] = {
+                field: format_value(field, row[field]) 
+                for field in fields
+            }
+
             grouped_dict[id_value].update({
-                id_field: str(row[id_field]).split('.')[0] if not pd.isna(row[id_field]) else "",
+                id_field: format_value(id_field, row[id_field]),
                 "Razon Social": cliente_nombre,
                 "Cliente id": row["Cliente Id"],
                 list_field: []
             })
 
-        grouped_dict[id_value][list_field].append({field: str(row[field]).split('.')[0] if not pd.isna(row[field]) else "" for field in item_fields})
+        grouped_dict[id_value][list_field].append({
+            field: format_value(field, row[field])
+            for field in item_fields
+        })
 
     return list(grouped_dict.values())
 
